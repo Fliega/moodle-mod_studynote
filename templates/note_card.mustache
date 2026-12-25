@@ -1,0 +1,81 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_studynote/note_card
+
+    One note, in the drawer, on the page of the activity and in the review queue.
+
+    Example context (json):
+    {
+        "id": 7,
+        "sourcename": "Raft Consensus Algorithm",
+        "sourceplain": "Raft Consensus Algorithm",
+        "sourceurl": "https://example.com/mod/page/view.php?id=4",
+        "content": "<p>Followers become candidates.</p>",
+        "rawcontent": "<p>Followers become candidates.</p>",
+        "contentformat": 1,
+        "quotedtext": "When the leader heartbeat times out",
+        "quoteurl": "https://example.com/mod/page/view.php?id=4",
+        "timelabel": "04:12",
+        "timeurl": "https://example.com/mod/page/view.php?id=4#studynote-t=252",
+        "isshared": true,
+        "isflashcard": false,
+        "canedit": true,
+        "canshare": true,
+        "timemodified": "25/12/26, 10:00",
+        "feedback": "Good start.",
+        "feedbacktime": "26/12/26, 10:00"
+    }
+}}
+<article class="mod-studynote-card" data-region="mod_studynote-card" data-entryid="{{id}}" data-source="{{sourceplain}}" {{!
+    }}data-raw="{{rawcontent}}" data-format="{{contentformat}}" data-quote="{{quotedtext}}" {{!
+    }}data-shared="{{#isshared}}1{{/isshared}}" data-flashcard="{{#isflashcard}}1{{/isflashcard}}">
+    <p class="mod-studynote-meta">
+        <span class="mod-studynote-pill {{#isshared}}mod-studynote-pill-shared{{/isshared}}">{{#isshared}}{{#str}}sharedforgrading, mod_studynote{{/str}}{{/isshared}}{{^isshared}}{{#str}}privatedraft, mod_studynote{{/str}}{{/isshared}}</span>
+        {{#isflashcard}}<span class="mod-studynote-pill">{{#str}}flashcard, mod_studynote{{/str}}</span>{{/isflashcard}}
+        <span>{{timemodified}}</span>
+        {{#timelabel}}
+            {{#timeurl}}
+                <a class="mod-studynote-stamp" href="{{timeurl}}"><span class="visually-hidden">{{#str}}playfrom, mod_studynote{{/str}}</span> [{{timelabel}}]</a>
+            {{/timeurl}}
+            {{^timeurl}}<span>[{{timelabel}}]</span>{{/timeurl}}
+        {{/timelabel}}
+    </p>
+    {{#quotedtext}}
+        <div class="mod-studynote-quote">
+            <blockquote>{{quotedtext}}</blockquote>
+            {{#quoteurl}}<a href="{{quoteurl}}">{{#str}}showquote, mod_studynote{{/str}}</a>{{/quoteurl}}
+        </div>
+    {{/quotedtext}}
+    <div class="mod-studynote-content">{{{content}}}</div>
+    {{#canedit}}
+        {{#feedback}}
+            <div class="mod-studynote-callout mod-studynote-feedback">
+                <h4 class="h6">{{#str}}instructorfeedback, mod_studynote{{/str}} <small>{{feedbacktime}}</small></h4>
+                {{{feedback}}}
+            </div>
+        {{/feedback}}
+        <div class="mod-studynote-tools">
+            <button type="button" class="btn btn-sm btn-link" data-studynote-action="edit">{{#str}}edit, core{{/str}}</button>
+            {{#canshare}}
+                <button type="button" class="btn btn-sm btn-link" data-studynote-action="share">{{#isshared}}{{#str}}makeprivate, mod_studynote{{/str}}{{/isshared}}{{^isshared}}{{#str}}share, mod_studynote{{/str}}{{/isshared}}</button>
+            {{/canshare}}
+            <button type="button" class="btn btn-sm btn-link" data-studynote-action="flashcard">{{#isflashcard}}{{#str}}removeflashcard, mod_studynote{{/str}}{{/isflashcard}}{{^isflashcard}}{{#str}}makeflashcard, mod_studynote{{/str}}{{/isflashcard}}</button>
+            <button type="button" class="btn btn-sm btn-link" data-studynote-action="delete">{{#str}}delete, core{{/str}}</button>
+        </div>
+    {{/canedit}}
+</article>

@@ -1,0 +1,39 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_studynote/ai_toolbar
+
+    Actions of the Moodle AI subsystem. Only rendered if at least one is available.
+
+    Example context (json):
+    {
+        "ai": {"summarise": true, "cards": true}
+    }
+}}
+<section class="mod-studynote-ai" aria-label="{{#str}}aiassistant, mod_studynote{{/str}}">
+    <h3 class="h6"><i class="icon fa fa-magic" aria-hidden="true"></i>{{#str}}aiassistant, mod_studynote{{/str}}</h3>
+    <div class="mod-studynote-tools">
+        {{#ai.summarise}}
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-studynote-ai="summarise">{{#str}}aisummarise, mod_studynote{{/str}}</button>
+        {{/ai.summarise}}
+        {{#ai.cards}}
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-studynote-ai="cards">{{#str}}aicards, mod_studynote{{/str}}</button>
+        {{/ai.cards}}
+    </div>
+    <div role="status" data-region="mod_studynote-aistatus"></div>
+    <div data-region="mod_studynote-airesult"></div>
+</section>

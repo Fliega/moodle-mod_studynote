@@ -1,0 +1,75 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_studynote/drawer
+
+    Notebook drawer on the pages of a course.
+
+    Example context (json):
+    {
+        "studynoteid": 1,
+        "contextid": 2,
+        "userid": 3,
+        "cmid": 4,
+        "chapterid": 0,
+        "pageurl": "https://example.com/mod/page/view.php?id=4",
+        "sourcename": "Raft Consensus Algorithm",
+        "sourceplain": "Raft Consensus Algorithm",
+        "sectionname": "Module 3",
+        "canquote": true,
+        "open": false,
+        "anchored": true,
+        "preference": "mod_studynote_draweropen",
+        "writes": true,
+        "notebookurl": "https://example.com/mod/studynote/view.php?id=9",
+        "canshare": true,
+        "exporturl": "https://example.com/mod/studynote/export.php?id=9",
+        "ai": {"summarise": true, "cards": true}
+    }
+}}
+<div class="mod-studynote-root d-print-none{{#anchored}} mod-studynote-anchored{{/anchored}}" data-region="mod_studynote-root" data-studynoteid="{{studynoteid}}" {{!
+    }}data-contextid="{{contextid}}" data-userid="{{userid}}" data-cmid="{{cmid}}" data-chapterid="{{chapterid}}" {{!
+    }}data-pageurl="{{pageurl}}" data-source="{{sourceplain}}" data-writes="{{#writes}}1{{/writes}}" {{!
+    }}data-canquote="{{#canquote}}1{{/canquote}}">
+    {{< theme_boost/drawer }}
+        {{$id}}mod-studynote-drawer{{/id}}
+        {{$drawerclasses}}drawer mod-studynote-drawer{{#open}} show{{/open}}{{/drawerclasses}}
+        {{$drawerpreferencename}}{{preference}}{{/drawerpreferencename}}
+        {{$drawerstate}}mod-studynote-docked{{/drawerstate}}
+        {{$tooltipplacement}}left{{/tooltipplacement}}
+        {{$closebuttontext}}{{#str}}closenotebook, mod_studynote{{/str}}{{/closebuttontext}}
+        {{$drawerheading}}
+            <h2 class="mod-studynote-title h5 m-0">
+                <i class="icon fa fa-book" aria-hidden="true"></i>{{#str}}drawertitle, mod_studynote{{/str}}
+            </h2>
+        {{/drawerheading}}
+        {{$drawercontent}}
+            <p class="mod-studynote-tag">
+                <i class="icon fa fa-tag" aria-hidden="true"></i>
+                <span class="visually-hidden">{{#str}}notesbelongto, mod_studynote{{/str}}</span>
+                <span data-region="mod_studynote-source">{{#sectionname}}{{{sectionname}}} &#8226; {{/sectionname}}{{{sourcename}}}</span>
+            </p>
+            {{#writes}}{{> mod_studynote/composer }}{{/writes}}
+            {{^writes}}{{> mod_studynote/teacher_panel }}{{/writes}}
+        {{/drawercontent}}
+    {{/ theme_boost/drawer }}
+    <button type="button" class="btn btn-primary mod-studynote-toggle" data-toggler="drawers" data-action="toggle" {{!
+        }}data-target="mod-studynote-drawer" title="{{#str}}opennotebook, mod_studynote{{/str}}">
+        <i class="icon fa fa-book m-0" aria-hidden="true"></i>
+        <span class="visually-hidden">{{#str}}opennotebook, mod_studynote{{/str}}</span>
+    </button>
+</div>

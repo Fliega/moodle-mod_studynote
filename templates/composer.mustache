@@ -1,0 +1,81 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_studynote/composer
+
+    Editor and list of notes in the drawer, for people who write notes.
+
+    Example context (json):
+    {
+        "canshare": true,
+        "exporturl": "https://example.com/mod/studynote/export.php?id=9",
+        "notebookurl": "https://example.com/mod/studynote/view.php?id=9",
+        "cmid": 4,
+        "canquote": true,
+        "ai": {"summarise": true, "cards": true}
+    }
+}}
+<div class="mod-studynote-callout" data-region="mod_studynote-prompt" hidden>
+    <h3 class="h6">{{#str}}prompt, mod_studynote{{/str}}</h3>
+    <div data-region="mod_studynote-prompttext"></div>
+</div>
+<div data-region="mod_studynote-composer">
+    {{#canshare}}
+        <fieldset class="mod-studynote-segments">
+            <legend class="visually-hidden">{{#str}}visibility, mod_studynote{{/str}}</legend>
+            <input type="radio" name="mod_studynote-shared" id="mod-studynote-private" value="0" checked>
+            <label for="mod-studynote-private">{{#str}}privatedraft, mod_studynote{{/str}}</label>
+            <input type="radio" name="mod_studynote-shared" id="mod-studynote-shared" value="1">
+            <label for="mod-studynote-shared">
+                <i class="icon fa fa-check-circle" aria-hidden="true"></i>{{#str}}sharedforgrading, mod_studynote{{/str}}
+            </label>
+        </fieldset>
+    {{/canshare}}
+    <div class="mod-studynote-quote" data-region="mod_studynote-quote" hidden>
+        <blockquote data-region="mod_studynote-quotetext"></blockquote>
+        <button type="button" class="btn btn-sm btn-link" data-studynote-action="removequote">{{#str}}removequote, mod_studynote{{/str}}</button>
+    </div>
+    <div class="mod-studynote-editor" data-region="mod_studynote-editor">
+        <p class="m-0 p-2">{{#str}}loading, core{{/str}}</p>
+    </div>
+    <div class="mod-studynote-tools">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-studynote-action="stamp" hidden>
+            <i class="icon fa fa-clock-o" aria-hidden="true"></i>{{#str}}stamptime, mod_studynote{{/str}}
+        </button>
+        {{#canquote}}
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-studynote-action="quote" disabled>
+                <i class="icon fa fa-quote-left" aria-hidden="true"></i>{{#str}}quoteselection, mod_studynote{{/str}}
+            </button>
+        {{/canquote}}
+        <label class="mod-studynote-check">
+            <input type="checkbox" data-region="mod_studynote-flashcard"> {{#str}}flashcard, mod_studynote{{/str}}
+        </label>
+    </div>
+</div>
+{{#ai}}{{> mod_studynote/ai_toolbar }}{{/ai}}
+<h3 class="h6 mt-3">{{#cmid}}{{#str}}noteshere, mod_studynote{{/str}}{{/cmid}}{{^cmid}}{{#str}}coursenotes, mod_studynote{{/str}}{{/cmid}}</h3>
+<div data-region="mod_studynote-notes" aria-busy="true"></div>
+<p data-region="mod_studynote-empty" hidden>{{#str}}nonoteshere, mod_studynote{{/str}}</p>
+<div class="mod-studynote-footer">
+    <p class="mod-studynote-status" role="status" data-region="mod_studynote-status"></p>
+    <button type="button" class="btn btn-sm btn-primary" data-studynote-action="new">{{#str}}addnewnote, mod_studynote{{/str}}</button>
+    <button type="button" class="btn btn-sm btn-outline-secondary" data-studynote-action="study">{{#str}}flashcards, mod_studynote{{/str}}</button>
+    <a class="btn btn-sm btn-outline-secondary" href="{{exporturl}}">
+        <i class="icon fa fa-file-pdf-o" aria-hidden="true"></i>{{#str}}exportpdf, mod_studynote{{/str}}
+    </a>
+    <a class="btn btn-sm btn-link" href="{{notebookurl}}">{{#str}}allnotes, mod_studynote{{/str}}</a>
+</div>

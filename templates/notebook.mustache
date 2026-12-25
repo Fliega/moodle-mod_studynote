@@ -1,0 +1,51 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_studynote/notebook
+
+    Page with all own notes.
+
+    Example context (json):
+    {
+        "studynoteid": 1,
+        "contextid": 2,
+        "page": 0,
+        "total": 0,
+        "shared": 0,
+        "groups": [],
+        "pagingbar": "",
+        "pdfurl": "https://example.com/mod/studynote/export.php?id=9&format=pdf",
+        "mdurl": "https://example.com/mod/studynote/export.php?id=9&format=md",
+        "txturl": "https://example.com/mod/studynote/export.php?id=9&format=txt",
+        "grade": "85 / 100"
+    }
+}}
+<div class="mod-studynote-page" data-region="mod_studynote-page" data-studynoteid="{{studynoteid}}" data-contextid="{{contextid}}" data-page="{{page}}">
+    {{#grade}}<p>{{#str}}gradenoun, core{{/str}}: <strong>{{grade}}</strong></p>{{/grade}}
+    <div class="mod-studynote-tools mb-3">
+        <button type="button" class="btn btn-primary" data-studynote-action="study">{{#str}}flashcards, mod_studynote{{/str}}</button>
+        <a class="btn btn-outline-secondary" href="{{pdfurl}}">{{#str}}exportpdf, mod_studynote{{/str}}</a>
+        <a class="btn btn-outline-secondary" href="{{mdurl}}">{{#str}}exportmd, mod_studynote{{/str}}</a>
+        <a class="btn btn-outline-secondary" href="{{txturl}}">{{#str}}exporttxt, mod_studynote{{/str}}</a>
+    </div>
+    <div data-region="mod_studynote-list">{{> mod_studynote/notebook_list }}</div>
+</div>
+{{#js}}
+require(['mod_studynote/notebook'], function(Notebook) {
+    Notebook.init();
+});
+{{/js}}

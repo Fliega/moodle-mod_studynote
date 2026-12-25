@@ -1,0 +1,118 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_studynote/grading_hub
+
+    Review queue of teachers.
+
+    Example context (json):
+    {
+        "studynoteid": 1,
+        "userid": 3,
+        "cmid": 9,
+        "actionurl": "https://example.com/mod/studynote/view.php",
+        "learners": [{"value": 5, "name": "Alex Carter", "selected": false}],
+        "sections": [{"value": "all", "name": "All sections", "selected": true}],
+        "statuses": [{"value": "waiting", "name": "Waiting for feedback", "selected": true}],
+        "total": 1,
+        "people": [{
+            "userid": 5,
+            "fullname": "Alex Carter",
+            "picture": "",
+            "graded": true,
+            "points": {"value": "85", "max": 100},
+            "notes": [{"id": 7, "content": "<p>Followers become candidates.</p>", "isshared": true, "comment": "", "hasai": true}]
+        }],
+        "pagingbar": "",
+        "prompturl": "https://example.com/mod/studynote/prompts.php?id=9"
+    }
+}}
+<div class="mod-studynote-page" data-region="mod_studynote-review" data-studynoteid="{{studynoteid}}" data-userid="{{userid}}">
+    <form method="get" action="{{actionurl}}" class="mod-studynote-filter">
+        <input type="hidden" name="id" value="{{cmid}}">
+        <div>
+            <label for="mod-studynote-filter-user">{{#str}}learner, mod_studynote{{/str}}</label>
+            <select class="form-select" name="user" id="mod-studynote-filter-user">
+                <option value="0">{{#str}}alllearners, mod_studynote{{/str}}</option>
+                {{#learners}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/learners}}
+            </select>
+        </div>
+        <div>
+            <label for="mod-studynote-filter-section">{{#str}}section, core{{/str}}</label>
+            <select class="form-select" name="section" id="mod-studynote-filter-section">
+                {{#sections}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/sections}}
+            </select>
+        </div>
+        <div>
+            <label for="mod-studynote-filter-status">{{#str}}status, core{{/str}}</label>
+            <select class="form-select" name="status" id="mod-studynote-filter-status">
+                {{#statuses}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/statuses}}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-secondary">{{#str}}filter, core{{/str}}</button>
+        {{#prompturl}}<a class="btn btn-outline-secondary" href="{{prompturl}}">{{#str}}prompts, mod_studynote{{/str}}</a>{{/prompturl}}
+    </form>
+    <p>{{#str}}sharednotescount, mod_studynote, {{total}}{{/str}} {{#str}}privatehint, mod_studynote{{/str}}</p>
+    {{#people}}
+        <section class="mod-studynote-person" data-region="mod_studynote-person" data-userid="{{userid}}" aria-label="{{fullname}}">
+            <div class="mod-studynote-personhead">
+                <h3 class="h5 m-0">{{{picture}}} {{fullname}}</h3>
+                {{#graded}}
+                    <div class="mod-studynote-grade">
+                        <label for="mod-studynote-grade-{{userid}}">{{#str}}gradenoun, core{{/str}}<span class="visually-hidden"> {{fullname}}</span></label>
+                        {{#points}}
+                            <input type="text" inputmode="decimal" class="form-control" id="mod-studynote-grade-{{userid}}" value="{{value}}" size="6" data-region="mod_studynote-grade">
+                            <span>/ {{max}}</span>
+                        {{/points}}
+                        {{#scale}}
+                            <select class="form-select" id="mod-studynote-grade-{{userid}}" data-region="mod_studynote-grade">
+                                <option value="">{{#str}}nograde, core{{/str}}</option>
+                                {{#items}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/items}}
+                            </select>
+                        {{/scale}}
+                        <button type="button" class="btn btn-sm btn-primary" data-studynote-review="grade">{{#str}}savegrade, mod_studynote{{/str}}</button>
+                        <span role="status" data-region="mod_studynote-reviewstatus"></span>
+                    </div>
+                {{/graded}}
+            </div>
+            {{#notes}}
+                <div class="mod-studynote-reviewitem" data-region="mod_studynote-reviewitem" data-entryid="{{id}}">
+                    <p class="small mb-1">{{#sectionname}}{{{sectionname}}} &#8226; {{/sectionname}}{{#sourceurl}}<a href="{{sourceurl}}">{{{sourcename}}}</a>{{/sourceurl}}{{^sourceurl}}{{{sourcename}}}{{/sourceurl}}</p>
+                    {{> mod_studynote/note_card }}
+                    <label for="mod-studynote-comment-{{id}}">{{#str}}yourfeedback, mod_studynote{{/str}}</label>
+                    <textarea class="form-control" rows="2" id="mod-studynote-comment-{{id}}" data-region="mod_studynote-comment" maxlength="5000">{{comment}}</textarea>
+                    <div class="mod-studynote-tools mt-2">
+                        <button type="button" class="btn btn-sm btn-primary" data-studynote-review="feedback">{{#str}}savefeedback, mod_studynote{{/str}}</button>
+                        {{#hasai}}
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-studynote-review="draft">
+                                <i class="icon fa fa-magic" aria-hidden="true"></i>{{#str}}aidraft, mod_studynote{{/str}}
+                            </button>
+                        {{/hasai}}
+                        <span role="status" data-region="mod_studynote-reviewstatus"></span>
+                    </div>
+                </div>
+            {{/notes}}
+        </section>
+    {{/people}}
+    {{^people}}<p>{{#str}}queueempty, mod_studynote{{/str}}</p>{{/people}}
+    {{{pagingbar}}}
+</div>
+{{#js}}
+require(['mod_studynote/review'], function(Review) {
+    Review.init();
+});
+{{/js}}
