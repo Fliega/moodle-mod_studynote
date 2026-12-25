@@ -2,7 +2,7 @@
 
 ## Name
 
-Study notebook
+Study notebook: private notes, flashcards and feedback
 
 ## Short summary
 
