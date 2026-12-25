@@ -57,7 +57,15 @@ body:has(.navbar .dropdown-menu.show) .btn.mod-studynote-toggle {
     flex: 1 1 auto;
     height: auto;
     min-height: 0;
-    padding: 0.75rem 1rem 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+/* The footer stands below the notes, not above them: it must never cover the control that has the focus. */
+.mod-studynote-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0.75rem 1rem 1rem;
     overflow-y: auto;
 }
 
@@ -274,14 +282,11 @@ a.mod-studynote-stamp {
 }
 
 .mod-studynote-footer {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
     display: flex;
+    flex: none;
     flex-wrap: wrap;
     gap: 0.5rem;
     padding: 0.75rem 1rem;
-    margin: 1rem -1rem 0;
     background-color: var(--studynote-bg);
     border-top: 1px solid var(--studynote-border);
 }
@@ -394,6 +399,18 @@ a.mod-studynote-stamp {
     .drawer.mod-studynote-drawer {
         right: -110%;
         width: 100%;
+    }
+}
+
+/* On a phone held sideways, a fixed footer would leave no room for the notes. */
+@media (max-height: 500px) {
+    .mod-studynote-drawer .drawercontent {
+        overflow-y: auto;
+    }
+
+    .mod-studynote-scroll {
+        flex: none;
+        overflow: visible;
     }
 }
 
