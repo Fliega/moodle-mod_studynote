@@ -43,11 +43,11 @@ Seven capabilities control viewing, writing, sharing, grading, writing prompts, 
 
 ### Privacy and data protection
 
-All notes, comments and grades stay in the database of your Moodle site, and the plugin loads nothing from other servers. It implements the Moodle Privacy API, so data requests under the GDPR can export or delete the data of a person. As with all Moodle data, administrators with access to the database can read what is stored there.
+The plugin stores the notes of each person with their quotes, time marks, flashcard progress and sharing state, the comments and grades of teachers, and whether the notebook was left open. All of this stays in the database of your Moodle site, and the plugin loads nothing from other servers. It implements the Moodle Privacy API, so data requests under the GDPR can export or delete the data of a person. As with all Moodle data, administrators with access to the database can read what is stored there.
 
 ### Optional AI actions
 
-If your site has an AI provider set up in Moodle, students can ask for a summary of their notes or for three quiz cards, and teachers can ask for a draft comment that they check before saving. Without a provider, these buttons do not appear. Note text goes to the provider of your site only after a click and after the person has accepted the AI policy. To switch the actions off for a role, remove the capability `mod/studynote:useai`.
+Everything above works without AI. If an administrator has set up an AI provider under Site administration > AI, where its address and key are entered too, students can ask for a summary of their notes or for three quiz cards, and teachers can ask for a draft comment that they check before saving. Without a provider, these buttons do not appear. Note text goes to the provider of your site only after a click and after the person has accepted the AI policy. To switch the actions off for a role, remove the capability `mod/studynote:useai`.
 
 ### Setup
 
