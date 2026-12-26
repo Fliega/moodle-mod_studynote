@@ -141,3 +141,16 @@ Feature: Take notes next to an activity
     And I open the study notebook
     When I set the field "Text of the note" to "Plain words"
     Then I should see "Plain words" in the "notes" "mod_studynote > Region"
+
+  Scenario: Text that could not be stored is not given up when the page is left
+    Given the following "user preferences" exist:
+      | user | preference | value    |
+      | ada  | htmleditor | textarea |
+    And I am on the "Raft" "page activity" page logged in as "ada"
+    And I open the study notebook
+    And I set the field "Text of the note" to "First words"
+    And I should see "First words" in the "notes" "mod_studynote > Region"
+    When the page cannot reach the site
+    And I set the field "Text of the note" to "Words without a connection"
+    Then I should see "Not saved" in the "status" "mod_studynote > Region"
+    And the browser should ask before the page is left

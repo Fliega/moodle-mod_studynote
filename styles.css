@@ -334,6 +334,11 @@ a.mod-studynote-stamp {
     margin: 1rem 0;
 }
 
+/* The list of learners is as wide as the longest name. */
+.mod-studynote-filter > div {
+    max-width: 100%;
+}
+
 .mod-studynote-person {
     padding: 1rem;
     margin-bottom: 1.5rem;

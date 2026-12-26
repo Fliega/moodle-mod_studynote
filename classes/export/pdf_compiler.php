@@ -34,8 +34,17 @@ class pdf_compiler {
     /** @var string Font with the letters of most languages, part of Moodle */
     private const FONT = 'freesans';
 
+    /** @var string Font for scripts that the first one does not have, also part of Moodle */
+    private const OTHER_FONT = 'freeserif';
+
+    /** @var string Letters that only the second font has */
+    private const OTHER_SCRIPTS = '/[\p{Arabic}\p{Thaana}\p{Gujarati}\p{Oriya}\p{Tamil}\p{Sinhala}\p{Thai}\p{Ethiopic}]/u';
+
     /** @var \pdf Document */
     private readonly \pdf $pdf;
+
+    /** @var string Font of the document */
+    private readonly string $font;
 
     /**
      * Constructor.
@@ -46,7 +55,15 @@ class pdf_compiler {
         /** @var study_guide Content */
         private readonly study_guide $guide,
     ) {
+        global $CFG;
         $this->pdf = new \pdf();
+        $font = self::FONT;
+        if (!empty($CFG->pdfexportfont)) {
+            $font = (string) array_key_first($this->pdf->get_export_fontlist());
+        } else if (preg_match(self::OTHER_SCRIPTS, json_encode($guide, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE))) {
+            $font = self::OTHER_FONT;
+        }
+        $this->font = $font;
     }
 
     /**
@@ -60,7 +77,11 @@ class pdf_compiler {
         $this->pdf->SetAuthor($this->guide->author);
         $this->pdf->SetCreator('Moodle');
         $this->pdf->setPrintHeader(false);
-        $this->pdf->setFooterFont([self::FONT, '', 8]);
+        $this->pdf->setFooterFont([$this->font, '', 8]);
+        if ($this->font !== self::FONT) {
+            // The font that TCPDF takes for code has Latin letters only.
+            $this->pdf->SetDefaultMonospacedFont($this->font);
+        }
         $this->pdf->SetMargins(18, 18, 18);
         $this->pdf->SetFooterMargin(12);
         $this->pdf->SetAutoPageBreak(true, 20);
@@ -86,14 +107,14 @@ class pdf_compiler {
     private function cover(string $title): void {
         $this->pdf->AddPage();
         $this->pdf->Ln(40);
-        $this->pdf->SetFont(self::FONT, 'B', 26);
-        $this->pdf->MultiCell(0, 0, $title, 0, 'C');
+        $this->pdf->SetFont($this->font, 'B', 26);
+        $this->pdf->MultiCell(0, 0, self::printable($title), 0, 'C');
         $this->pdf->Ln(6);
-        $this->pdf->SetFont(self::FONT, '', 17);
-        $this->pdf->MultiCell(0, 0, $this->guide->course, 0, 'C');
+        $this->pdf->SetFont($this->font, '', 17);
+        $this->pdf->MultiCell(0, 0, self::printable($this->guide->course), 0, 'C');
         $this->pdf->Ln(14);
-        $this->pdf->SetFont(self::FONT, '', 12);
-        $this->pdf->MultiCell(0, 0, $this->guide->author, 0, 'C');
+        $this->pdf->SetFont($this->font, '', 12);
+        $this->pdf->MultiCell(0, 0, self::printable($this->guide->author), 0, 'C');
         $this->pdf->MultiCell(0, 0, $this->guide->date, 0, 'C');
     }
 
@@ -104,9 +125,9 @@ class pdf_compiler {
      */
     private function section(array $section): void {
         $this->pdf->AddPage();
-        $this->pdf->SetFont(self::FONT, 'B', 17);
-        $this->pdf->Bookmark($section['name'], 0);
-        $this->pdf->MultiCell(0, 0, $section['name'], 0, '');
+        $this->pdf->SetFont($this->font, 'B', 17);
+        $this->pdf->Bookmark(self::printable($section['name']), 0);
+        $this->pdf->MultiCell(0, 0, self::printable($section['name']), 0, '');
         $this->pdf->Ln(3);
         foreach ($section['activities'] as $activity) {
             $this->activity($activity);
@@ -124,8 +145,8 @@ class pdf_compiler {
             if ($this->pdf->GetY() > $this->pdf->getPageHeight() - 45) {
                 $this->pdf->AddPage();
             }
-            $this->pdf->SetFont(self::FONT, 'B', 13);
-            $this->pdf->Bookmark($activity['name'], 1);
+            $this->pdf->SetFont($this->font, 'B', 13);
+            $this->pdf->Bookmark(self::printable($activity['name']), 1);
             $name = s($activity['name']);
             $this->html($activity['url'] === '' ? $name : '<a href="' . s($activity['url']) . '">' . $name . '</a>');
             $this->pdf->Ln(2);
@@ -141,7 +162,7 @@ class pdf_compiler {
      * @param array $note
      */
     private function note(array $note): void {
-        $this->pdf->SetFont(self::FONT, '', 10);
+        $this->pdf->SetFont($this->font, '', 10);
         $head = '<span style="color:#5c636a;font-size:8pt">' . s($note['date']) . '</span>';
         if ($note['time'] !== '') {
             $label = '&#160;[' . s($note['time']) . ']&#160;';
@@ -179,7 +200,7 @@ class pdf_compiler {
      * @param string $html
      */
     private function html(string $html): void {
-        $this->pdf->writeHTML($html, true, false, true, false, '');
+        $this->pdf->writeHTML(self::printable($html), true, false, true, false, '');
     }
 
     /**
@@ -187,11 +208,24 @@ class pdf_compiler {
      */
     private function contents(): void {
         $this->pdf->addTOCPage();
-        $this->pdf->SetFont(self::FONT, 'B', 17);
+        $this->pdf->SetFont($this->font, 'B', 17);
         $this->pdf->MultiCell(0, 0, get_string('tableofcontents', 'mod_studynote'), 0, '');
         $this->pdf->Ln(4);
-        $this->pdf->SetFont(self::FONT, '', 10);
-        $this->pdf->addTOC(2, self::FONT, '.', get_string('tableofcontents', 'mod_studynote'));
+        $this->pdf->SetFont($this->font, '', 10);
+        $this->pdf->addTOC(2, $this->font, '.', get_string('tableofcontents', 'mod_studynote'));
         $this->pdf->endTOCPage();
+    }
+
+    /**
+     * Shows a box for emojis and for Chinese, Japanese and Korean characters without a font of the site. The fonts of Moodle do
+     * not have them, and next to Arabic text the PDF library gives a warning.
+     *
+     * @param string $text Text or HTML
+     * @return string
+     */
+    private static function printable(string $text): string {
+        global $CFG;
+        $missing = empty($CFG->pdfexportfont) ? '\x{3400}-\x{9FFF}\x{AC00}-\x{D7A3}\x{E000}-\x{F8FF}' : '';
+        return preg_replace("/[{$missing}\\x{10000}-\\x{10FFFF}]/u", "\u{25A1}", $text) ?? $text;
     }
 }

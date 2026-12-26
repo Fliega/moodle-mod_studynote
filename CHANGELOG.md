@@ -3,6 +3,19 @@
 All notable changes to this plugin are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the versions follow [Semantic Versioning](https://semver.org/).
 
+## 1.0.1 - 2026-12-26
+
+### Fixed
+
+- Text was lost without a warning when a learner left a page after a note could not be saved, for example without a network.
+  The browser now asks before the page is left.
+- The study guide as PDF showed boxes instead of Arabic, Thai, Tamil and some other scripts. Together with an emoji or
+  with Chinese letters the export could stop with an error. Letters of these scripts are printed now, and the font of
+  `$CFG->pdfexportfont` is used if the site has set one.
+- The button *Save quote to notebook* could be covered by buttons of other plugins, such as ReadAssist, and could not be clicked.
+  It is now below the selected text.
+- On phones, a long name in the list of learners made the review page wider than the screen.
+
 ## 1.0.0 - 2026-12-25
 
 First release, for Moodle 4.5 to 5.3.

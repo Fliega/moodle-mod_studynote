@@ -53,6 +53,18 @@ const readSelection = () => {
 };
 
 /**
+ * Whether something else lies on top of a button.
+ *
+ * @param {HTMLElement} button
+ * @returns {boolean}
+ */
+const isCovered = button => {
+    const {left, top, width, height} = button.getBoundingClientRect();
+    const front = document.elementFromPoint(left + width / 2, top + height / 2);
+    return front !== null && !button.contains(front);
+};
+
+/**
  * Starts listening to selections.
  *
  * @param {object} callbacks
@@ -86,10 +98,19 @@ export const init = async({onQuote, onSelect}) => {
             pill.hidden = true;
             return;
         }
-        const top = rect.top > 110 ? rect.top - pill.offsetHeight - 8 : rect.bottom + 8;
         const left = rect.left + (rect.width - pill.offsetWidth) / 2;
-        pill.style.top = `${Math.max(70, Math.min(top, window.innerHeight - 50))}px`;
         pill.style.left = `${Math.max(8, Math.min(left, window.innerWidth - pill.offsetWidth - 8))}px`;
+        const place = top => {
+            pill.style.top = `${Math.max(70, Math.min(top, window.innerHeight - 50))}px`;
+        };
+        // Browsers and other plugins show their own buttons above the selected text, so this one goes below it.
+        const above = rect.top - pill.offsetHeight - 8;
+        const below = rect.bottom + 8;
+        const room = below < window.innerHeight - 110;
+        place(room ? below : above);
+        if (isCovered(pill)) {
+            place(room ? above : below);
+        }
     };
 
     let timer = 0;

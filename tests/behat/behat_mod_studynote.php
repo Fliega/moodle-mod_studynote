@@ -170,4 +170,39 @@ class behat_mod_studynote extends behat_base {
         $this->execute_script("document.getElementById('recording').currentTime = {$position}");
         $this->the_recording_should_be_at($position);
     }
+
+    /**
+     * Lets every request of the page fail from now on.
+     *
+     * @Given /^the page cannot reach the site$/
+     */
+    public function the_page_cannot_reach_the_site(): void {
+        // Moodle 4.5 asks with XMLHttpRequest, later versions with fetch.
+        $this->execute_script("(function() {
+            var open = XMLHttpRequest.prototype.open;
+            window.fetch = function() {
+                return Promise.reject(new TypeError('Failed to fetch'));
+            };
+            XMLHttpRequest.prototype.open = function(method) {
+                return open.call(this, method, 'data:,');
+            };
+        })()");
+    }
+
+    /**
+     * Checks that the browser would ask before it leaves the page. Moodle ends its requests with this event, so this is the
+     * last step on a page.
+     *
+     * @Then /^the browser should ask before the page is left$/
+     */
+    public function the_browser_should_ask(): void {
+        $asks = $this->evaluate_script("(function() {
+            var event = new Event('beforeunload', {cancelable: true});
+            window.dispatchEvent(event);
+            return event.defaultPrevented;
+        })()");
+        if (!$asks) {
+            throw new ExpectationException('The page would be left without a question', $this->getSession());
+        }
+    }
 }

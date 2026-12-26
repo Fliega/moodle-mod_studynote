@@ -58,6 +58,8 @@ let place = '';
 let stored = '';
 /** @var {Promise|null} Request that is on its way. */
 let saving = null;
+/** @var {boolean} Whether the last request has failed. */
+let failed = false;
 /** @var {number} Timer of the next save. */
 let timer = 0;
 /** @var {Pending|null} Tells tests that a save will follow. */
@@ -182,6 +184,7 @@ const save = async() => {
     try {
         const result = await saving;
         saving = null;
+        failed = false;
         if (result.saved) {
             current.id = result.note.id;
             stored = JSON.stringify({...data, id: current.id});
@@ -197,6 +200,7 @@ const save = async() => {
         }
     } catch (error) {
         saving = null;
+        failed = true;
         setStatus('error');
         release();
         window.console.error(error);
@@ -460,8 +464,8 @@ const listenToExit = () => {
             return;
         }
         const data = readNote();
-        // While a request is on its way, a second one could create the note twice.
-        if (!saving && sendOnExit(studynoteid, data)) {
+        // While a request is on its way, a second one could create the note twice. After a failure, nobody would see another one.
+        if (!saving && !failed && sendOnExit(studynoteid, data)) {
             clearTimeout(timer);
             stored = JSON.stringify(data);
             return;
