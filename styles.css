@@ -404,6 +404,7 @@ a.mod-studynote-stamp {
 @media (max-width: 991.98px) {
     .drawer.mod-studynote-drawer {
         right: -110%;
+        z-index: var(--studynote-layer, 1025);
         width: 100%;
     }
 }
@@ -424,4 +425,25 @@ a.mod-studynote-stamp {
     .drawer.mod-studynote-drawer {
         transition: none;
     }
+}
+
+/* Moodle 4.5 comes with Bootstrap 4 and has no rules for these classes. :where() adds no weight: the rules of newer themes win. */
+:where(.mod-studynote-drawer, .mod-studynote-toggle, .path-mod-studynote) .visually-hidden {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+:where(.mod-studynote-drawer, .mod-studynote-toggle, .path-mod-studynote) .visually-hidden:not(caption) {
+    position: absolute;
+}
+
+:where(.mod-studynote-drawer, .mod-studynote-toggle, .path-mod-studynote) .table-responsive .visually-hidden:not(caption) {
+    position: relative;
+    display: block;
 }

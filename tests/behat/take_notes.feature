@@ -105,6 +105,9 @@ Feature: Take notes next to an activity
     And I click on "Close course index" "button"
     And I open the study notebook
     And I should see "You have no notes here yet."
+    # The notebook lies above the dark layer behind it.
+    And I press "Close notebook"
+    And ".mod-studynote-drawer.show" "css_element" should not exist
 
   Scenario: A time stamp leads back to the position in a recording
     Given I am on the "Raft" "page activity" page logged in as "ada"

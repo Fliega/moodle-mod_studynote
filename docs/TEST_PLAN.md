@@ -92,6 +92,9 @@ About 15 minutes with a course of 6 learners.
   nothing lies on it. (Browser test)
 - [ ] TP-33 At 390 pixels, open the course index. The button of the notebook is behind it, and every entry can be tapped. Close the
   index and open the notebook. (Browser test)
+- [ ] TP-34 Moodle 4.5 at 390 and 768 pixels: open the notebook, write "Turgor", share the note and close the notebook with its
+  cross. The page behind is dark, the notebook is not. The words "Who can read this note" are not on the page.
+  (Browser test)
 
 ## Teacher
 
