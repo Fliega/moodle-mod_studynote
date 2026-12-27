@@ -39,6 +39,8 @@ const RETRY_DELAY = 10000;
 /** @var {number} Boost moves the focus a moment after a drawer has opened or closed. */
 const FOCUS_DELAY = 350;
 const DESKTOP = '(min-width: 992px)';
+// The z-index of the drawer in styles.css.
+const LAYER = 1025;
 
 /** @var {HTMLElement} Element around drawer and button. */
 let root;
@@ -58,6 +60,8 @@ let place = '';
 let stored = '';
 /** @var {Promise|null} Request that is on its way. */
 let saving = null;
+/** @var {boolean} Whether the last request has failed. */
+let failed = false;
 /** @var {number} Timer of the next save. */
 let timer = 0;
 /** @var {Pending|null} Tells tests that a save will follow. */
@@ -182,6 +186,7 @@ const save = async() => {
     try {
         const result = await saving;
         saving = null;
+        failed = false;
         if (result.saved) {
             current.id = result.note.id;
             stored = JSON.stringify({...data, id: current.id});
@@ -197,6 +202,7 @@ const save = async() => {
         }
     } catch (error) {
         saving = null;
+        failed = true;
         setStatus('error');
         release();
         window.console.error(error);
@@ -460,8 +466,8 @@ const listenToExit = () => {
             return;
         }
         const data = readNote();
-        // While a request is on its way, a second one could create the note twice.
-        if (!saving && sendOnExit(studynoteid, data)) {
+        // While a request is on its way, a second one could create the note twice. After a failure, nobody would see another one.
+        if (!saving && !failed && sendOnExit(studynoteid, data)) {
             clearTimeout(timer);
             stored = JSON.stringify(data);
             return;
@@ -482,8 +488,15 @@ const listenToDrawers = () => {
             blocks.closeDrawer({focusOnOpenButton: false, updatePreferences: false});
         }
     };
+    // On phones the dark layer of Boost lies directly below the drawers of Boost. In Moodle 4.5 that is above ours.
+    const standAboveBackdrop = () => {
+        const boost = document.querySelector('.drawer[data-region="fixed-drawer"]:not(.mod-studynote-drawer)');
+        const layer = boost ? Number(getComputedStyle(boost).zIndex) || 0 : 0;
+        node.style.setProperty('--studynote-layer', Math.max(layer, LAYER));
+    };
     document.addEventListener(Drawers.eventTypes.drawerShow, e => {
         if (e.target === node) {
+            standAboveBackdrop();
             closeBlocks();
         } else if (e.target.classList.contains('drawer-right') && node.classList.contains('show')) {
             blocks = null;

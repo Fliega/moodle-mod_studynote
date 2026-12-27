@@ -87,6 +87,27 @@ final class study_guide_test extends \mod_studynote\studynote_testcase {
     }
 
     /**
+     * Texts get a font that has their letters, and the font of the site comes first.
+     */
+    public function test_pdf_font(): void {
+        global $CFG;
+        $this->setUser($this->learner);
+        $this->note($this->learner, ['content' => '<p>Größe, Ελληνικά, שלום</p><pre>code</pre>']);
+        $has = function (string $font): bool {
+            return str_contains((new pdf_compiler(study_guide::of_current_user($this->notebook(), true)))->compile(), $font);
+        };
+        $this->assertTrue($has('FreeSans'));
+        $this->assertTrue($has('Courier'));
+        $CFG->pdfexportfont = 'kozminproregular';
+        $this->assertTrue($has('KozMinPro'));
+        unset($CFG->pdfexportfont);
+
+        // Chinese characters and emojis beside Arabic letters gave a PHP warning.
+        $this->note($this->learner, ['content' => "<p>\u{0645}\u{0631}\u{062D}\u{0628}\u{0627} \u{7D30} \u{1F600}</p>"]);
+        $this->assertFalse($has('FreeSans'));
+    }
+
+    /**
      * Only harmless elements reach the PDF library.
      *
      * @dataProvider reduce_provider

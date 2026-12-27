@@ -88,6 +88,27 @@ Feature: Take notes next to an activity
     And I click on "Remove quote" "button"
     And "quote" "mod_studynote > Region" should not be visible
 
+  Scenario: The button for quotes keeps clear of the buttons of other plugins
+    Given I am on the "Raft" "page activity" page logged in as "ada"
+    And another plugin shows bars above and below selected text
+    When I select the words "followers become candidates" on the page
+    Then the button for quotes should be free
+    And I click on "Save quote to notebook" "button"
+    And I should see "followers become candidates" in the "quote" "mod_studynote > Region"
+
+  Scenario: The button of the notebook lies below the open course index of a phone
+    Given I log in as "ada"
+    And I change window size to "390x844"
+    And I am on the "Raft" "page activity" page
+    When I click on "Open course index" "button"
+    Then the button of the notebook should be covered
+    And I click on "Close course index" "button"
+    And I open the study notebook
+    And I should see "You have no notes here yet."
+    # The notebook lies above the dark layer behind it.
+    And I press "Close notebook"
+    And ".mod-studynote-drawer.show" "css_element" should not exist
+
   Scenario: A time stamp leads back to the position in a recording
     Given I am on the "Raft" "page activity" page logged in as "ada"
     And the page has a recording of "90" seconds at second "72"
@@ -141,3 +162,16 @@ Feature: Take notes next to an activity
     And I open the study notebook
     When I set the field "Text of the note" to "Plain words"
     Then I should see "Plain words" in the "notes" "mod_studynote > Region"
+
+  Scenario: Text that could not be stored is not given up when the page is left
+    Given the following "user preferences" exist:
+      | user | preference | value    |
+      | ada  | htmleditor | textarea |
+    And I am on the "Raft" "page activity" page logged in as "ada"
+    And I open the study notebook
+    And I set the field "Text of the note" to "First words"
+    And I should see "First words" in the "notes" "mod_studynote > Region"
+    When the page cannot reach the site
+    And I set the field "Text of the note" to "Words without a connection"
+    Then I should see "Not saved" in the "status" "mod_studynote > Region"
+    And the browser should ask before the page is left

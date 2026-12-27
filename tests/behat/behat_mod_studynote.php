@@ -82,6 +82,25 @@ class behat_mod_studynote extends behat_base {
     }
 
     /**
+     * Checks that the button of the notebook lies behind an open drawer or its shade.
+     *
+     * @Then /^the button of the notebook should be covered$/
+     */
+    public function the_button_should_be_covered(): void {
+        $this->spin(
+            fn() => $this->evaluate_script("(function() {
+                var button = document.querySelector('.mod-studynote-toggle');
+                var box = button.getBoundingClientRect();
+                return box.width > 0
+                    && !button.contains(document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2));
+            })()"),
+            false,
+            behat_base::get_timeout(),
+            new ExpectationException('The button of the notebook lies on the open drawer', $this->getSession()),
+        );
+    }
+
+    /**
      * Selects words in the content of the page, as with a mouse.
      *
      * @When /^I select the words "(?P<words>(?:[^"]|\\")*)" on the page$/
@@ -108,6 +127,69 @@ class behat_mod_studynote extends behat_base {
         if (!$found) {
             throw new ExpectationException('The words are not on the page', $this->getSession());
         }
+    }
+
+    /**
+     * Shows two bars at selected text a moment later, as other plugins do: one above, one below that starts right of the middle.
+     *
+     * @Given /^another plugin shows bars above and below selected text$/
+     */
+    public function another_plugin_shows_bars(): void {
+        $this->execute_script("(function() {
+            var bars = [0, 1].map(function() {
+                var bar = document.createElement('div');
+                bar.style.cssText = 'position: fixed; z-index: 1040; width: 300px; height: 40px; background: #ccc; display: none';
+                document.body.append(bar);
+                return bar;
+            });
+            var show = function() {
+                var selection = document.getSelection();
+                bars.forEach(function(bar, i) {
+                    bar.style.display = selection.isCollapsed ? 'none' : 'block';
+                    if (!selection.isCollapsed) {
+                        var box = selection.getRangeAt(0).getBoundingClientRect();
+                        var middle = (box.left + box.right) / 2;
+                        bar.style.left = (i ? middle + 20 : middle - 150) + 'px';
+                        bar.style.top = (i ? box.bottom + 2 : box.top - 42) + 'px';
+                    }
+                });
+            };
+            var timer = 0;
+            document.addEventListener('selectionchange', function() {
+                if (!timer) {
+                    // The next step waits for the bars.
+                    M.util.js_pending('mod_studynote/bars');
+                }
+                clearTimeout(timer);
+                timer = setTimeout(function() {
+                    show();
+                    timer = 0;
+                    M.util.js_complete('mod_studynote/bars');
+                }, 300);
+            });
+        })()");
+    }
+
+    /**
+     * Checks that nothing lies on the button that saves a quote, also not on its ends.
+     *
+     * @Then /^the button for quotes should be free$/
+     */
+    public function the_button_for_quotes_should_be_free(): void {
+        $this->spin(
+            fn() => $this->evaluate_script("(function() {
+                var button = document.querySelector('.mod-studynote-pillbutton');
+                var box = button.getBoundingClientRect();
+                return box.width > 0 && [box.left + 5, (box.left + box.right) / 2, box.right - 5].every(function(x) {
+                    return [box.top + 5, box.bottom - 5].every(function(y) {
+                        return button.contains(document.elementFromPoint(x, y));
+                    });
+                });
+            })()"),
+            false,
+            behat_base::get_timeout(),
+            new ExpectationException('Something lies on the button for quotes', $this->getSession()),
+        );
     }
 
     /**
@@ -169,5 +251,40 @@ class behat_mod_studynote extends behat_base {
     public function i_move_the_recording(string $position): void {
         $this->execute_script("document.getElementById('recording').currentTime = {$position}");
         $this->the_recording_should_be_at($position);
+    }
+
+    /**
+     * Lets every request of the page fail from now on.
+     *
+     * @Given /^the page cannot reach the site$/
+     */
+    public function the_page_cannot_reach_the_site(): void {
+        // Moodle 4.5 asks with XMLHttpRequest, later versions with fetch.
+        $this->execute_script("(function() {
+            var open = XMLHttpRequest.prototype.open;
+            window.fetch = function() {
+                return Promise.reject(new TypeError('Failed to fetch'));
+            };
+            XMLHttpRequest.prototype.open = function(method) {
+                return open.call(this, method, 'data:,');
+            };
+        })()");
+    }
+
+    /**
+     * Checks that the browser would ask before it leaves the page. Moodle ends its requests with this event, so this is the
+     * last step on a page.
+     *
+     * @Then /^the browser should ask before the page is left$/
+     */
+    public function the_browser_should_ask(): void {
+        $asks = $this->evaluate_script("(function() {
+            var event = new Event('beforeunload', {cancelable: true});
+            window.dispatchEvent(event);
+            return event.defaultPrevented;
+        })()");
+        if (!$asks) {
+            throw new ExpectationException('The page would be left without a question', $this->getSession());
+        }
     }
 }

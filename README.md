@@ -56,8 +56,21 @@ Optional, with an AI provider set up in Moodle (*Site administration > AI*):
 | PHP | 8.1 or later, as required by the Moodle release |
 | Databases | PostgreSQL and MariaDB (tested) |
 | Themes | Boost and themes based on it |
-| Release | 1.0.0 (stable) |
+| Release | 1.0.1 (stable) |
 | Dependencies | None |
+
+## Quality
+
+| What | How much (version 1.0.1) |
+| --- | --- |
+| Unit tests | 70 tests with 366 checks, on Moodle 4.5 (PostgreSQL) and Moodle 5.3 (PostgreSQL and MariaDB) |
+| Browser tests | 16 scenarios with 231 steps in Chrome, on Moodle 5.3 |
+| Trial with learners | 300 learners in 6 groups with 1,895 notes; 400 notes of one person as PDF in 3 seconds |
+| Access | 60 requests to the services as teacher, tutor of one group, tutor without a group, learner, outsider and visitor |
+| Failures | Ended session, network switched off, slow server, two tabs at the same moment |
+
+Not tested: Firefox and Safari, a screen reader, MySQL, and a real AI provider. The figures come from a test site and do not
+replace a trial on your own site. The [test plan](docs/TEST_PLAN.md) describes the cases and the test data.
 
 ## Installation
 
@@ -111,6 +124,8 @@ activities of the restored course. A course reset can delete notes, comments and
 
 - Players in frames of other sites, such as H5P or embedded Vimeo videos, cannot be stamped.
 - A person can store 2,000 notes in a notebook, each with up to 100,000 characters.
+- Emojis are printed as boxes in the PDF. Chinese, Japanese and Korean letters need a font for PDF files that the
+  administrator sets with `$CFG->pdfexportfont`.
 - Notes hold text, links and formatting, but no uploaded files.
 - The Moodle App opens the activity in the browser.
 - Hiding the notebook during quiz attempts does not protect an exam: learners can open their notes in another window.

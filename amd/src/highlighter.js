@@ -52,6 +52,35 @@ const readSelection = () => {
     return text.length < 2 ? null : {text, rect: range.getBoundingClientRect()};
 };
 
+/** @var {number} Distance of the tested points from the edge of the button, inside of its round corners. */
+const INSET = 4;
+
+/** @var {number} Highest place in the window, below the navigation bar of Moodle. */
+const TOP = 70;
+
+/** @var {number} Distance between two places that are tried below the selected text. */
+const STEP = 8;
+
+/** @var {number} Milliseconds until the button is shown after the last change of the selection. */
+const DELAY = 200;
+
+/** @var {number} Milliseconds after which buttons of other plugins are there as well. */
+const OTHERS = 400;
+
+/**
+ * Whether something else lies on top of a part of a button.
+ *
+ * @param {HTMLElement} button
+ * @returns {boolean}
+ */
+const isCovered = button => {
+    const {left, right, top, bottom} = button.getBoundingClientRect();
+    return [left + INSET, (left + right) / 2, right - INSET].some(x => [top + INSET, bottom - INSET].some(y => {
+        const front = document.elementFromPoint(x, y);
+        return front !== null && !button.contains(front);
+    }));
+};
+
 /**
  * Starts listening to selections.
  *
@@ -86,10 +115,29 @@ export const init = async({onQuote, onSelect}) => {
             pill.hidden = true;
             return;
         }
-        const top = rect.top > 110 ? rect.top - pill.offsetHeight - 8 : rect.bottom + 8;
         const left = rect.left + (rect.width - pill.offsetWidth) / 2;
-        pill.style.top = `${Math.max(70, Math.min(top, window.innerHeight - 50))}px`;
         pill.style.left = `${Math.max(8, Math.min(left, window.innerWidth - pill.offsetWidth - 8))}px`;
+        const place = top => {
+            pill.style.top = `${Math.max(TOP, Math.min(top, window.innerHeight - 50))}px`;
+        };
+        // Browsers and other plugins show their own buttons above the selected text, so this one goes below it.
+        const above = rect.top - pill.offsetHeight - 8;
+        const below = rect.bottom + 8;
+        const room = below < window.innerHeight - 110;
+        const places = room ? [below] : [above, below];
+        // Under the bar of Moodle there may be no room above, and the button would lie on the text itself.
+        if (room && above >= TOP) {
+            places.push(above);
+        }
+        // With both taken, the next free place further down.
+        for (let top = below + STEP; top < window.innerHeight - 50; top += STEP) {
+            places.push(top);
+        }
+        const free = places.find(top => {
+            place(top);
+            return !isCovered(pill);
+        });
+        place(free ?? places[0]);
     };
 
     let timer = 0;
@@ -99,9 +147,14 @@ export const init = async({onQuote, onSelect}) => {
         pending = pending ?? new Pending('mod_studynote/highlighter');
         timer = setTimeout(() => {
             update();
-            pending.resolve();
-            pending = null;
-        }, 200);
+            timer = setTimeout(() => {
+                if (!pill.hidden && isCovered(pill)) {
+                    update();
+                }
+                pending.resolve();
+                pending = null;
+            }, OTHERS);
+        }, DELAY);
     };
     document.addEventListener('selectionchange', updateSoon);
     // The button follows the text when scrolling has ended.

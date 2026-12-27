@@ -13,3 +13,4 @@
 /SECURITY.md export-ignore
 /SUPPORT.md export-ignore
 /docs export-ignore
+/tests/fixtures export-ignore
