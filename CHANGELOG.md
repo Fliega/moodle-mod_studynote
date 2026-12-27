@@ -13,7 +13,8 @@ and the versions follow [Semantic Versioning](https://semver.org/).
   with Chinese letters the export could stop with an error. Letters of these scripts are printed now, and the font of
   `$CFG->pdfexportfont` is used if the site has set one.
 - The button *Save quote to notebook* could be covered by buttons of other plugins, such as ReadAssist, and could not be clicked.
-  It is now below the selected text.
+  It is now below the selected text, or further down when another button lies on one of its ends there.
+- On phones, the button of the notebook lies below the open course index. It covered entries of the index.
 - On phones, a long name in the list of learners made the review page wider than the screen.
 
 ## 1.0.0 - 2026-12-25

@@ -64,7 +64,7 @@ Optional, with an AI provider set up in Moodle (*Site administration > AI*):
 | What | How much (version 1.0.1) |
 | --- | --- |
 | Unit tests | 70 tests with 366 checks, on Moodle 4.5 (PostgreSQL) and Moodle 5.3 (PostgreSQL and MariaDB) |
-| Browser tests | 14 scenarios with 207 steps in Chrome, on Moodle 5.3 |
+| Browser tests | 16 scenarios with 229 steps in Chrome, on Moodle 5.3 |
 | Trial with learners | 300 learners in 6 groups with 1,895 notes; 400 notes of one person as PDF in 3 seconds |
 | Access | 60 requests to the services as teacher, tutor of one group, tutor without a group, learner, outsider and visitor |
 | Failures | Ended session, network switched off, slow server, two tabs at the same moment |

@@ -77,7 +77,8 @@ body:has(.navbar .dropdown-menu.show) .btn.mod-studynote-toggle {
     position: fixed;
     top: 45%;
     right: 0;
-    z-index: 1024;
+    /* Below the drawers of Boost that lie over the page on phones (from 1020), above those beside the page (1015). */
+    z-index: 1018;
     padding: 0.6rem 0.5rem;
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;

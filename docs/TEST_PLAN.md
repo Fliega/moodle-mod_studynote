@@ -88,6 +88,10 @@ About 15 minutes with a course of 6 learners.
   Chinese letters are boxes unless the site sets a font with `$CFG->pdfexportfont`.
 - [ ] TP-31 With another plugin that shows buttons above selected text (for example ReadAssist), the button for quotes is below
   the text and can be clicked.
+- [ ] TP-32 The same with a wide bar below the text that covers only one end of the button. The button moves further down until
+  nothing lies on it. (Browser test)
+- [ ] TP-33 At 390 pixels, open the course index. The button of the notebook is behind it, and every entry can be tapped. Close the
+  index and open the notebook. (Browser test)
 
 ## Teacher
 
