@@ -10,7 +10,7 @@ Note-taking activity for Moodle: students write private notes beside course page
 
 ## Description
 
-`Activity` `mod/studynote`
+`Activity [mod/studynote]`
 
 Notes stay where they were made: beside the page, or at minute 12:40 of the video. Study notebook is a Moodle activity; add it once, and it covers the whole course. It needs no other plugin.
 
