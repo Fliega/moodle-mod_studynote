@@ -3,6 +3,12 @@
 All notable changes to this plugin are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the versions follow [Semantic Versioning](https://semver.org/).
 
+## 1.1.1 - 2027-01-01
+
+### Changed
+
+- Every template and stylesheet names its copyright holder and licence, as Moodle asks for. Nothing changes in use.
+
 ## 1.1.0 - 2027-01-01
 
 ### Fixed
