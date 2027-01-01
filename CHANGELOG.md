@@ -3,6 +3,25 @@
 All notable changes to this plugin are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the versions follow [Semantic Versioning](https://semver.org/).
 
+## 1.1.0 - 2027-01-01
+
+### Fixed
+
+- When the login ended while somebody wrote a note, Moodle opened the login page and the last words could be lost. The notebook now
+  stays as it is, says what to do, and saves the text after a new login in another tab.
+- With the same note open in two windows, the last one to save replaced the text of the other. Both texts are kept now: the second
+  one becomes a private note of its own. The same happens when the note was deleted in the other window, which used to block the
+  notebook.
+- A note that was taken back in one window was shared again when somebody went on writing in another one.
+- With a server that did not answer, the notebook said "Saving..." for ever. It now tries again. A new note whose answer was lost is
+  no longer stored twice.
+- A note that was refused, for example because it is too long, was sent every ten seconds without a reason on the page.
+- Studying flashcards stopped after an answer that could not be stored, and some practice cards were lost when one of them could not
+  be stored.
+- A teacher whose login had ended while writing a reflection prompt got an error after the new login instead of the form.
+- Pictures in summaries of an AI model are left out. Their address could have carried text of the notes to another site.
+- A course named "A & B" gave study guides with "amp" in the file name.
+
 ## 1.0.1 - 2026-12-26
 
 ### Fixed

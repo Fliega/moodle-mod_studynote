@@ -31,6 +31,12 @@ vendor/bin/phpunit --testsuite mod_studynote_testsuite
 php admin/tool/behat/cli/run.php --tags=@mod_studynote
 ```
 
+The JavaScript tests need neither Moodle nor a browser, only Node 22.15 or newer. Run them in the folder of the plugin:
+
+```bash
+node --test 'tests/js/*.test.mjs'
+```
+
 The [test plan](docs/TEST_PLAN.md) has the cases to try by hand, the test data and the trial with 300 learners. Add a case for
 each new feature and each fixed bug.
 

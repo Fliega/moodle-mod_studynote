@@ -24,7 +24,7 @@ use mod_studynote\event\feedback_given;
  * Shared notes for teachers. Every query here asks for shared notes only, whoever runs it, administrators included.
  *
  * @package    mod_studynote
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

@@ -85,3 +85,29 @@ Feature: Review the notes that learners share
       | Name | Second notebook |
     And I am on the "Second notebook" "studynote activity" page
     Then I should see "There are no shared notes that match the filter."
+
+  Scenario: A teacher whose login has ended comes back to the prompt and not to an error
+    Given the following "users" exist:
+      | username      | firstname | lastname |
+      | tobiasfernley | Tobias    | Fernley  |
+    And the following "course enrolments" exist:
+      | user          | course | role           |
+      | tobiasfernley | C1     | editingteacher |
+    And the following "user preferences" exist:
+      | user          | preference | value    |
+      | tobiasfernley | htmleditor | textarea |
+    And I am on the "Raft" "page activity" page logged in as "tobiasfernley"
+    And I open the study notebook
+    And I click on "Add prompt" "link"
+    And I open a tab named "Second" on the "Homepage" page
+    And I log out
+    And I switch to the main window
+    When I set the field "Reflection prompt" to "Compare Raft with Paxos."
+    And I press "Save changes"
+    And I set the field "Username" to "tobiasfernley"
+    And I set the field "Password" to "tobiasfernley"
+    And I press "Log in"
+    Then I should see "Reflection prompt for Raft"
+    And I set the field "Reflection prompt" to "Compare Raft with Paxos."
+    And I press "Save changes"
+    And I should see "The prompt was saved."

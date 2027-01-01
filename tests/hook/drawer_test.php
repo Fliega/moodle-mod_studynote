@@ -27,7 +27,7 @@ require_once($CFG->dirroot . '/mod/studynote/tests/studynote_testcase.php');
  * Tests for the drawer on the pages of a course.
  *
  * @package    mod_studynote
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \mod_studynote\hook\output_callbacks

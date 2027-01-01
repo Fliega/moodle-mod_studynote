@@ -22,6 +22,7 @@ use core_ai\aiactions\base as ai_action;
 use core_ai\aiactions\generate_text;
 use core_ai\aiactions\summarise_text;
 use core_ai\manager;
+use mod_studynote\export\safe_html;
 use mod_studynote\local\grading;
 use mod_studynote\local\notebook;
 use mod_studynote\local\notes;
@@ -32,7 +33,7 @@ use mod_studynote\local\source;
  * Bridge to the AI subsystem of Moodle. Providers, limits and the user policy are those of the site.
  *
  * @package    mod_studynote
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -90,7 +91,9 @@ class assistant {
         $this->check('summarise', $source->cm);
         $text = $this->own_notes($source);
         $action = new summarise_text(...$this->arguments($text));
-        return format_text($this->run($action), FORMAT_MARKDOWN, ['context' => $this->notebook->context]);
+        // A picture in the answer would make the browser call an address that the model has chosen.
+        $html = format_text($this->run($action), FORMAT_MARKDOWN, ['context' => $this->notebook->context]);
+        return safe_html::reduce($html);
     }
 
     /**

@@ -28,7 +28,7 @@ use mod_studynote\local\presenter;
  * Shares an own note, takes it back, or changes whether it is a flashcard.
  *
  * @package    mod_studynote
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

@@ -26,7 +26,7 @@ use mod_studynote\event\note_shared;
  * Notes of the current user. Every query names the owner, so nobody reaches the notes of another person here.
  *
  * @package    mod_studynote
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -51,13 +51,25 @@ class notes {
      * @return \stdClass
      */
     public static function get(notebook $notebook, int $entryid): \stdClass {
+        return self::find($notebook, $entryid, MUST_EXIST);
+    }
+
+    /**
+     * One own note with the feedback on it, if it exists.
+     *
+     * @param notebook $notebook
+     * @param int $entryid
+     * @param int $strictness MUST_EXIST or IGNORE_MISSING
+     * @return \stdClass|null
+     */
+    private static function find(notebook $notebook, int $entryid, int $strictness): ?\stdClass {
         global $DB, $USER;
         $sql = 'SELECT e.*, f.commenttext, f.commentformat, f.timemodified AS feedbacktime
                   FROM {studynote_entries} e
              LEFT JOIN {studynote_feedback} f ON f.entryid = e.id
                  WHERE e.id = :id AND e.studynoteid = :studynoteid AND e.userid = :userid';
         $params = ['id' => $entryid, 'studynoteid' => $notebook->id, 'userid' => $USER->id];
-        return $DB->get_record_sql($sql, $params, MUST_EXIST);
+        return $DB->get_record_sql($sql, $params, $strictness) ?: null;
     }
 
     /**
@@ -104,13 +116,18 @@ class notes {
      *
      * @param notebook $notebook
      * @param \stdClass $input id (0 for a new note), cmid, chapterid, content, contentformat, quotedtext, mediatimestamp,
-     *      isshared, isflashcard
+     *      isshared, isflashcard, and if known: version (see version()), again (whether the same new note was sent before and no
+     *      answer arrived)
      * @return \stdClass|null The stored note, null if there was nothing to store
      */
     public static function save(notebook $notebook, \stdClass $input): ?\stdClass {
         global $DB, $USER;
-        $old = $input->id ? self::get($notebook, (int) $input->id) : null;
+        $version = $input->id ? (string) ($input->version ?? '') : '';
+        $old = $input->id ? self::find($notebook, (int) $input->id, $version === '' ? MUST_EXIST : IGNORE_MISSING) : null;
         $entry = self::clean($input);
+        if ($version !== '') {
+            $old = self::reconcile($old, $entry, $version);
+        }
         if (!$old && self::is_blank($entry->content) && $entry->quotedtext === null) {
             return null;
         }
@@ -120,10 +137,14 @@ class notes {
             $entry->id = $old->id;
             $DB->update_record('studynote_entries', $entry);
         } else {
+            $source = source::from_request($notebook, (int) $input->cmid, (int) $input->chapterid);
+            $twin = empty($input->again) ? null : self::twin($notebook, $entry, $source);
+            if ($twin) {
+                return $twin;
+            }
             if (self::count($notebook->id, (int) $USER->id) >= self::MAX_NOTES) {
                 throw new \moodle_exception('error:toomanynotes', 'mod_studynote', '', self::MAX_NOTES);
             }
-            $source = source::from_request($notebook, (int) $input->cmid, (int) $input->chapterid);
             $entry->studynoteid = $notebook->id;
             $entry->userid = $USER->id;
             $entry->cmid = $source->cm ? $source->cm->id : 0;
@@ -136,6 +157,64 @@ class notes {
         $entry = self::get($notebook, (int) $entry->id);
         self::announce($notebook, $old, $entry);
         return $entry;
+    }
+
+    /**
+     * What a page has to know about a note to notice later that it was changed elsewhere.
+     *
+     * @param \stdClass $entry
+     * @return string
+     */
+    public static function version(\stdClass $entry): string {
+        return sha1($entry->content . "\n" . $entry->quotedtext) . ':' . (int) $entry->isshared . (int) $entry->isflashcard;
+    }
+
+    /**
+     * Brings together what a page sends and what another page has stored in the meantime.
+     *
+     * No text is given up: if the note has another text now, or is deleted, the text of this page becomes a new private note.
+     * Whether a note is shared or a flashcard only changes when this page has changed it. A note that was taken back in another
+     * window must not be shared again by somebody who just goes on writing.
+     *
+     * @param \stdClass|null $old The stored note, null if it is gone
+     * @param \stdClass $entry What the page sends. This method may change it
+     * @param string $version The version that the page knows
+     * @return \stdClass|null The note to change, null for a new one
+     */
+    private static function reconcile(?\stdClass $old, \stdClass $entry, string $version): ?\stdClass {
+        [$text, $states] = explode(':', $version . ':');
+        $current = $old ? explode(':', self::version($old))[0] : '';
+        if (!$old || ($current !== $text && $current !== explode(':', self::version($entry))[0])) {
+            $entry->isshared = 0;
+            return null;
+        }
+        foreach (['isshared', 'isflashcard'] as $i => $field) {
+            if ((string) $entry->$field === substr($states, $i, 1)) {
+                $entry->$field = (int) $old->$field;
+            }
+        }
+        return $old;
+    }
+
+    /**
+     * The note that a request without an answer has already stored.
+     *
+     * @param notebook $notebook
+     * @param \stdClass $entry
+     * @param source $source
+     * @return \stdClass|null
+     */
+    private static function twin(notebook $notebook, \stdClass $entry, source $source): ?\stdClass {
+        foreach (self::all($notebook, $source->cm ? (int) $source->cm->id : 0, 0, 10) as $note) {
+            if (
+                (int) $note->chapterid === $source->chapterid
+                && $note->content === $entry->content
+                && (string) $note->quotedtext === (string) $entry->quotedtext
+            ) {
+                return $note;
+            }
+        }
+        return null;
     }
 
     /**

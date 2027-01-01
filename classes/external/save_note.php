@@ -28,7 +28,7 @@ use mod_studynote\local\presenter;
  * Creates or changes an own note.
  *
  * @package    mod_studynote
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -57,6 +57,18 @@ class save_note extends base {
                 ),
                 'isshared' => new external_value(PARAM_BOOL, 'Whether teachers may read the note', VALUE_DEFAULT, false),
                 'isflashcard' => new external_value(PARAM_BOOL, 'Whether the note is a flashcard', VALUE_DEFAULT, false),
+                'version' => new external_value(
+                    PARAM_RAW,
+                    'Version of the note that was changed. If there is another one by now, the text becomes a new note',
+                    VALUE_DEFAULT,
+                    '',
+                ),
+                'again' => new external_value(
+                    PARAM_BOOL,
+                    'Whether this new note was sent before without an answer',
+                    VALUE_DEFAULT,
+                    false,
+                ),
             ]),
         ]);
     }

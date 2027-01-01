@@ -175,3 +175,51 @@ Feature: Take notes next to an activity
     And I set the field "Text of the note" to "Words without a connection"
     Then I should see "Not saved" in the "status" "mod_studynote > Region"
     And the browser should ask before the page is left
+
+  Scenario: Two windows with the same note lose no text
+    Given the following "user preferences" exist:
+      | user | preference | value    |
+      | ada  | htmleditor | textarea |
+    And the following "mod_studynote > notes" exist:
+      | studynote | user | activity | content   | isshared |
+      | notebook  | ada  | raft     | Old words | 1        |
+    And I am on the "Raft" "page activity" page logged in as "ada"
+    And I open the study notebook
+    And I click on "Edit" "button" in the "notes" "mod_studynote > Region"
+    # The drawer is still open there.
+    And I open a tab named "Second" on the "Raft" "page activity" page
+    And I click on "Edit" "button" in the "notes" "mod_studynote > Region"
+    And I set the field "Text of the note" to "Words of the second window"
+    And I should see "Saved and synced" in the "status" "mod_studynote > Region"
+    And I switch to the main window
+    When I set the field "Text of the note" to "Words of the first window"
+    Then I should see "Your text is now a private note of its own." in the "status" "mod_studynote > Region"
+    And I should see "Words of the first window" in the "notes" "mod_studynote > Region"
+    And I should see "Words of the second window" in the "notes" "mod_studynote > Region"
+
+  Scenario: A note is saved after the login has ended and somebody has logged in again
+    Given the following "users" exist:
+      | username        | firstname | lastname    |
+      | marybrindlewood | Mary      | Brindlewood |
+    And the following "course enrolments" exist:
+      | user            | course | role    |
+      | marybrindlewood | C1     | student |
+    And the following "user preferences" exist:
+      | user            | preference | value    |
+      | marybrindlewood | htmleditor | textarea |
+    And I am on the "Raft" "page activity" page logged in as "marybrindlewood"
+    And I open the study notebook
+    And I open a tab named "Second" on the "Homepage" page
+    And I log out
+    And I switch to the main window
+    When I set the field "Text of the note" to "Terms & leaders, n<3"
+    Then I should see "You are no longer logged in." in the "status" "mod_studynote > Region"
+    And the field "Text of the note" matches value "Terms & leaders, n<3"
+    And I switch to "Second" tab
+    And I log in as "marybrindlewood"
+    And I switch to the main window
+    # The notebook tries again every 10 seconds.
+    And I wait "11" seconds
+    And I should see "Saved and synced" in the "status" "mod_studynote > Region"
+    And I reload the page
+    And I should see "Terms & leaders" in the "notes" "mod_studynote > Region"

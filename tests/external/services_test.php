@@ -27,7 +27,7 @@ require_once($CFG->dirroot . '/mod/studynote/tests/studynote_testcase.php');
  * Tests for the web services, called the way a browser calls them.
  *
  * @package    mod_studynote
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \mod_studynote\external\base
@@ -105,6 +105,23 @@ final class services_test extends \mod_studynote\studynote_testcase {
         $this->assertStringContainsString('n&lt;30 is right', $feedback);
         $this->assertTrue($this->call('delete_note', ['entryid' => $id])['data']);
         $this->assertSame([], $this->call('get_notes', ['cmid' => $this->page->cmid])['data']['notes']);
+    }
+
+    /**
+     * Two windows, called like the page does it.
+     */
+    public function test_two_windows(): void {
+        $this->setUser($this->learner);
+        $note = $this->call('save_note', ['note' => ['content' => 'Old']])['data']['note'];
+        $listed = $this->call('get_notes', [])['data']['notes'][0];
+        $this->assertSame($note['version'], $listed['version']);
+        $args = ['id' => $note['id'], 'version' => $note['version']];
+        $first = $this->call('save_note', ['note' => $args + ['content' => 'One']])['data']['note'];
+        $second = $this->call('save_note', ['note' => $args + ['content' => 'Two']])['data']['note'];
+        $this->assertSame($note['id'], $first['id']);
+        $this->assertNotSame($note['id'], $second['id']);
+        $again = $this->call('save_note', ['note' => ['content' => 'Two', 'again' => 1]])['data']['note'];
+        $this->assertSame($second['id'], $again['id']);
     }
 
     /**

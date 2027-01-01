@@ -17,19 +17,19 @@
  * Buttons for the AI subsystem of Moodle.
  *
  * @module     mod_studynote/ai_actions
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import Ajax from 'core/ajax';
 import ModalEvents from 'core/modal_events';
 import Pending from 'core/pending';
 import Templates from 'core/templates';
 import Policy from 'core_ai/policy';
 import PolicyModal from 'core_ai/policymodal';
 import {getString} from 'core/str';
-import {call, showError} from 'mod_studynote/repository';
+import {call, isLost, showError} from 'mod_studynote/repository';
+import {request} from 'mod_studynote/request';
 
 /**
  * Whether the server knows that the user has accepted the AI policy.
@@ -38,7 +38,7 @@ import {call, showError} from 'mod_studynote/repository';
  * @returns {Promise<boolean>}
  */
 const isStored = async(userid) => {
-    const {status} = await Ajax.call([{methodname: 'core_ai_get_policy_status', args: {userid}}])[0];
+    const {status} = await request('core_ai_get_policy_status', {userid});
     return status;
 };
 
@@ -49,7 +49,7 @@ const isStored = async(userid) => {
  * @returns {Promise<boolean>} Whether the policy is accepted
  */
 export const ensurePolicy = async(userid) => {
-    if (await Policy.getPolicyStatus(userid)) {
+    if (await isStored(userid)) {
         return true;
     }
     const modal = await PolicyModal.create({});
@@ -98,6 +98,8 @@ export const init = (root, {beforeRun, onInsert, onCards}) => {
     const status = toolbar.querySelector('[data-region="mod_studynote-aistatus"]');
     const result = toolbar.querySelector('[data-region="mod_studynote-airesult"]');
     let cards = [];
+    // Whether the first of the cards was sent without an answer.
+    let again = false;
 
     const actions = {
         /**
@@ -114,6 +116,7 @@ export const init = (root, {beforeRun, onInsert, onCards}) => {
             status.textContent = await getString('aiworking', 'mod_studynote');
             const answer = await call('run_ai_action', {studynoteid, action, cmid});
             cards = answer.cards;
+            again = false;
             const {html, js} = await Templates.renderForPromise('mod_studynote/ai_result', {
                 html: answer.html,
                 cards,
@@ -137,12 +140,19 @@ export const init = (root, {beforeRun, onInsert, onCards}) => {
          */
         savecards: async() => {
             const label = await getString('aigenerated', 'mod_studynote');
-            const selection = cards;
-            // A second click must not store them again.
-            cards = [];
-            for (const card of selection) {
+            // After a failure, a second click stores the rest and no card twice.
+            while (cards.length) {
+                const card = cards[0];
                 const content = `${toHtml(card.answer)}<p><em>${label}</em></p>`;
-                await call('save_note', {studynoteid, note: {cmid, content, quotedtext: card.question, isflashcard: true}});
+                try {
+                    await call('save_note', {studynoteid,
+                        note: {cmid, content, quotedtext: card.question, isflashcard: true, again}});
+                } catch (error) {
+                    again = isLost(error);
+                    throw error;
+                }
+                cards = cards.slice(1);
+                again = false;
             }
             result.replaceChildren();
             await onCards();

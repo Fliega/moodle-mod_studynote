@@ -22,7 +22,7 @@ namespace mod_studynote\local;
  * Tells which courses have a study notebook, without a query on pages of courses that have none.
  *
  * @package    mod_studynote
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

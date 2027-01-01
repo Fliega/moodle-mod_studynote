@@ -25,7 +25,7 @@ require_once($CFG->dirroot . '/mod/studynote/tests/studynote_testcase.php');
  * Tests for the study guide.
  *
  * @package    mod_studynote
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \mod_studynote\export\study_guide
@@ -114,6 +114,7 @@ final class study_guide_test extends \mod_studynote\studynote_testcase {
      * @param string $html
      * @param string $expected
      */
+    #[\PHPUnit\Framework\Attributes\DataProvider('reduce_provider')]
     public function test_reduce(string $html, string $expected): void {
         $this->assertSame($expected, safe_html::reduce($html));
     }

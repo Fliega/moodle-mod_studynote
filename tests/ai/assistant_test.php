@@ -32,7 +32,7 @@ require_once($CFG->dirroot . '/mod/studynote/tests/studynote_testcase.php');
  * Tests for the assistant. No request leaves the server.
  *
  * @package    mod_studynote
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \mod_studynote\ai\assistant
@@ -140,12 +140,13 @@ final class assistant_test extends \mod_studynote\studynote_testcase {
         $this->note($other, ['content' => 'foreign note']);
         $this->note($this->learner, ['content' => '<p>own note</p>', 'quotedtext' => 'own quote']);
         $this->note($this->learner, ['content' => 'general note', 'cmid' => 0]);
-        $this->provide("**Short** <script>alert(1)</script>");
+        $this->provide("**Short** <script>alert(1)</script> ![x](https://evil.example/?note=own)");
         $this->setUser($this->learner);
         $this->accept();
         $html = (new assistant($this->notebook()))->summarise((int) $this->page->cmid);
         $this->assertStringContainsString('<strong>Short</strong>', $html);
         $this->assertStringNotContainsString('<script', $html);
+        $this->assertStringNotContainsString('evil.example', $html, 'A picture would send text of the notes elsewhere');
         $this->assertStringContainsString('own note', $this->sent[0]);
         $this->assertStringContainsString('own quote', $this->sent[0]);
         $this->assertStringNotContainsString('foreign', $this->sent[0]);
@@ -213,6 +214,7 @@ final class assistant_test extends \mod_studynote\studynote_testcase {
      * @param string $answer
      * @param array $expected
      */
+    #[\PHPUnit\Framework\Attributes\DataProvider('cards_provider')]
     public function test_parse_cards(string $answer, array $expected): void {
         $this->assertSame($expected, assistant::parse_cards($answer));
     }

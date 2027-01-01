@@ -18,7 +18,7 @@
  * English strings of the study notebook.
  *
  * @package    mod_studynote
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -65,12 +65,15 @@ $string['error:ainocards'] = 'The AI service returned no usable cards. Please tr
 $string['error:ainonotes'] = 'Write a note here first.';
 $string['error:aipolicy'] = 'You have to accept the AI policy of this site first.';
 $string['error:aiunavailable'] = 'This AI action is not available here.';
+$string['error:connection'] = 'The site cannot be reached. Please check your connection and try again.';
 $string['error:exportformat'] = 'Unknown file format.';
 $string['error:invalidgrade'] = 'This grade is outside of the allowed range.';
 $string['error:noactivity'] = 'This activity does not exist or cannot have a prompt.';
 $string['error:noflashcard'] = 'This note is not a flashcard.';
 $string['error:nograding'] = 'This study notebook is not graded.';
 $string['error:notreviewable'] = 'You cannot review this learner.';
+$string['error:session'] = 'You are no longer logged in. Log in again in another tab, then go on here.';
+$string['error:timeout'] = 'The site did not answer in time. Please try again.';
 $string['error:toolong'] = 'This text is too long.';
 $string['error:toomanynotes'] = 'You have reached the limit of {$a} notes in this notebook.';
 $string['eventfeedbackgiven'] = 'Feedback given';
@@ -170,6 +173,7 @@ $string['showinquiz_desc'] = 'If this is off, the notebook drawer is hidden on t
 $string['showquote'] = 'Show in the activity';
 $string['stamptime'] = 'Stamp time';
 $string['statusall'] = 'All shared notes';
+$string['statuscopied'] = 'This note was changed or deleted in another window. Your text is now a private note of its own.';
 $string['statusdone'] = 'With feedback';
 $string['statuserror'] = 'Not saved. Your text is still here, saving is tried again.';
 $string['statussaved'] = 'Saved and synced';

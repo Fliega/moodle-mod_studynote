@@ -30,7 +30,7 @@ require_once($CFG->libdir . '/gradelib.php');
  * Tests for the functions Moodle calls, and for prompts.
  *
  * @package    mod_studynote
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     ::studynote_add_instance
