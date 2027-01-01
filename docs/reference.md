@@ -35,7 +35,7 @@ Optional, with an AI provider set up in Moodle (*Site administration > AI*):
 | PHP | 8.1 or later, as required by the Moodle release |
 | Databases | PostgreSQL and MariaDB (tested) |
 | Themes | Boost and themes based on it |
-| Release | 1.0.1 (stable) |
+| Release | 1.1.0 (stable) |
 | Dependencies | None |
 
 ## Usage

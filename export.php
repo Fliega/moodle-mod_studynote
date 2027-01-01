@@ -18,7 +18,7 @@
  * Sends the own notes as a study guide.
  *
  * @package    mod_studynote
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -57,5 +57,6 @@ $content = $format === 'pdf' ? (new pdf_compiler($guide))->compile() : (new text
     'context' => $notebook->context,
 ])->trigger();
 
-$filename = clean_filename(format_string($course->shortname) . ' - ' . get_string('studyguide', 'mod_studynote') . '.' . $format);
+$shortname = format_string($course->shortname, true, ['escape' => false]);
+$filename = clean_filename($shortname . ' - ' . get_string('studyguide', 'mod_studynote') . '.' . $format);
 send_file($content, $filename, 0, 0, true, true);

@@ -25,7 +25,7 @@ require_once($CFG->dirroot . '/mod/studynote/tests/studynote_testcase.php');
  * Tests for writing notes.
  *
  * @package    mod_studynote
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \mod_studynote\local\notes
@@ -184,6 +184,7 @@ final class notes_test extends \mod_studynote\studynote_testcase {
      * @dataProvider too_long_provider
      * @param array $values
      */
+    #[\PHPUnit\Framework\Attributes\DataProvider('too_long_provider')]
     public function test_too_long(array $values): void {
         $this->setUser($this->learner);
         $this->expectExceptionMessage(get_string('error:toolong', 'mod_studynote'));
@@ -256,5 +257,85 @@ final class notes_test extends \mod_studynote\studynote_testcase {
         $this->assertSame('00:00', presenter::time_label(0));
         $this->assertSame('04:12', presenter::time_label(252));
         $this->assertSame('1:04:12', presenter::time_label(3852));
+    }
+
+    /**
+     * Two windows show the same note, and both are used for writing. Neither text is lost, and the second one stays private.
+     */
+    public function test_changed_in_two_windows(): void {
+        $note = $this->note($this->learner, ['content' => '<p>Old</p>', 'isshared' => 1]);
+        $this->setUser($this->learner);
+        $known = notes::version(notes::get($this->notebook(), (int) $note->id));
+        $input = ['id' => $note->id, 'version' => $known, 'isshared' => true];
+        $first = notes::save($this->notebook(), $this->input(['content' => '<p>First window</p>'] + $input));
+        $this->assertSame((int) $note->id, (int) $first->id);
+        $second = notes::save($this->notebook(), $this->input(['content' => '<p>Second window</p>'] + $input));
+        $this->assertNotSame((int) $note->id, (int) $second->id);
+        $this->assertSame('<p>Second window</p>', $second->content);
+        $this->assertSame(0, (int) $second->isshared);
+        $this->assertSame('<p>First window</p>', notes::get($this->notebook(), (int) $note->id)->content);
+        // The same text twice, for example after an answer that got lost, is no conflict.
+        $again = notes::save($this->notebook(), $this->input(['content' => '<p>First window</p>'] + $input));
+        $this->assertSame((int) $note->id, (int) $again->id);
+        $this->assertSame(2, notes::count($this->notebook()->id, (int) $this->learner->id));
+    }
+
+    /**
+     * Somebody writes on in a window while the note is deleted in another one.
+     */
+    public function test_deleted_in_another_window(): void {
+        $this->setUser($this->learner);
+        $entry = notes::save($this->notebook(), $this->input(['isshared' => true]));
+        notes::delete($this->notebook(), (int) $entry->id);
+        $input = ['id' => $entry->id, 'version' => notes::version($entry), 'content' => '<p>Goes on</p>', 'isshared' => true];
+        $copy = notes::save($this->notebook(), $this->input($input));
+        $this->assertSame('<p>Goes on</p>', $copy->content);
+        $this->assertSame(0, (int) $copy->isshared);
+        $this->assertNull(notes::save($this->notebook(), $this->input(['content' => ''] + $input)));
+    }
+
+    /**
+     * A note that was taken back or shared in another window stays so while somebody writes on here.
+     */
+    public function test_states_of_another_window(): void {
+        $this->setUser($this->learner);
+        $entry = notes::save($this->notebook(), $this->input(['isshared' => true]));
+        $input = ['id' => $entry->id, 'version' => notes::version($entry), 'content' => '<p>Goes on</p>'];
+        notes::set_state($this->notebook(), (int) $entry->id, 'isshared', false);
+        notes::set_state($this->notebook(), (int) $entry->id, 'isflashcard', true);
+        $saved = notes::save($this->notebook(), $this->input($input + ['isshared' => true]));
+        $this->assertSame([(int) $entry->id, 0, 1], [(int) $saved->id, (int) $saved->isshared, (int) $saved->isflashcard]);
+        // What is changed in this window counts.
+        $input['version'] = notes::version($saved);
+        $saved = notes::save($this->notebook(), $this->input($input + ['isshared' => true, 'isflashcard' => true]));
+        $this->assertSame([1, 1], [(int) $saved->isshared, (int) $saved->isflashcard]);
+    }
+
+    /**
+     * A version is no way to the note of another person: the text becomes an own note, and nothing else is told.
+     */
+    public function test_version_of_another_person(): void {
+        $other = $this->getDataGenerator()->create_and_enrol($this->course, 'student');
+        $note = $this->note($other, ['content' => '<p>Secret</p>']);
+        $this->setUser($this->learner);
+        $entry = notes::save($this->notebook(), $this->input(['id' => $note->id, 'version' => 'x:00', 'content' => '<p>Mine</p>']));
+        $this->assertSame((int) $this->learner->id, (int) $entry->userid);
+        $this->assertNotSame((int) $note->id, (int) $entry->id);
+        $this->setUser($other);
+        $this->assertSame('<p>Secret</p>', notes::get($this->notebook(), (int) $note->id)->content);
+    }
+
+    /**
+     * A new note whose answer was lost is sent again. It is stored once, but two equal notes on purpose stay two.
+     */
+    public function test_sent_again(): void {
+        $this->setUser($this->learner);
+        $first = notes::save($this->notebook(), $this->input());
+        $again = notes::save($this->notebook(), $this->input(['again' => true]));
+        $this->assertSame((int) $first->id, (int) $again->id);
+        $elsewhere = notes::save($this->notebook(), $this->input(['again' => true, 'cmid' => 0]));
+        $this->assertNotSame((int) $first->id, (int) $elsewhere->id);
+        $meant = notes::save($this->notebook(), $this->input());
+        $this->assertNotSame((int) $first->id, (int) $meant->id);
     }
 }

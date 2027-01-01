@@ -27,7 +27,7 @@ use mod_studynote\local\notebook;
  * What the web services have in common.
  *
  * @package    mod_studynote
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -71,6 +71,7 @@ abstract class base extends external_api {
             'timeurl' => new external_value(PARAM_RAW, 'Address of the position in the video'),
             'isshared' => new external_value(PARAM_BOOL, 'Whether teachers may read the note'),
             'isflashcard' => new external_value(PARAM_BOOL, 'Whether the note is a flashcard'),
+            'version' => new external_value(PARAM_RAW, 'Tells whether the note was changed since, for save_note'),
             'canedit' => new external_value(PARAM_BOOL, 'Whether the user may change the note'),
             'canshare' => new external_value(PARAM_BOOL, 'Whether the user may share the note'),
             'timemodified' => new external_value(PARAM_RAW, 'Date of the last change'),

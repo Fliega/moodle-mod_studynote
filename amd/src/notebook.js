@@ -17,15 +17,15 @@
  * Page with all own notes. It shows changes that were made in the drawer.
  *
  * @module     mod_studynote/notebook
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import Fragment from 'core/fragment';
-import Notification from 'core/notification';
 import Pending from 'core/pending';
 import Templates from 'core/templates';
+import {showError} from 'mod_studynote/repository';
+import {prepare, requestFragment} from 'mod_studynote/request';
 
 /**
  * Starts the page.
@@ -33,16 +33,17 @@ import Templates from 'core/templates';
 export const init = () => {
     const page = document.querySelector('[data-region="mod_studynote-page"]');
     const list = page.querySelector('[data-region="mod_studynote-list"]');
+    const waiting = [];
     let timer = 0;
+    prepare().catch(() => null);
     document.addEventListener('mod_studynote:changed', () => {
         clearTimeout(timer);
-        const pending = new Pending('mod_studynote/notebook:refresh');
+        waiting.push(new Pending('mod_studynote/notebook:refresh'));
         timer = setTimeout(() => {
-            Fragment.loadFragment('mod_studynote', 'notebook', Number(page.dataset.contextid), {page: page.dataset.page})
-                .then((html, js) => Templates.replaceNodeContents(list, html, js))
-                .catch(Notification.exception);
+            requestFragment('notebook', Number(page.dataset.contextid), {page: page.dataset.page})
+                .then(({html, js}) => Templates.replaceNodeContents(list, html, js))
+                .catch(showError)
+                .finally(() => waiting.splice(0).forEach((pending) => pending.resolve()));
         }, 300);
-        // The request has its own pending state in core/ajax.
-        setTimeout(() => pending.resolve(), 400);
     });
 };

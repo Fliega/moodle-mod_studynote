@@ -48,7 +48,8 @@ From the folder of Moodle:
 | One unit test | `vendor/bin/phpunit --filter test_pdf_font mod/studynote/tests/export/study_guide_test.php` | OK |
 | Browser | `php admin/tool/behat/cli/run.php --tags=@mod_studynote` | all scenarios passed |
 | One scenario | add `--name="Text that could not be stored"` | 1 scenario passed |
-| JavaScript and styles | `npx grunt amd stylelint gherkinlint` in the folder of the plugin | no errors, `amd/build` unchanged |
+| JavaScript | `node --test 'tests/js/*.test.mjs'` in the folder of the plugin, Node 22.15 or newer | `fail 0` |
+| Code style and build | `npx grunt amd stylelint gherkinlint` in the folder of the plugin | no errors, `amd/build` unchanged |
 
 ## Short round
 
@@ -130,11 +131,26 @@ require(['core/ajax'], a => a.call([{methodname: 'mod_studynote_delete_note',
 - [ ] TP-60 Open the drawer, switch the network off (developer tools, *Offline*) and type. The status says that the note is not
   saved. Leaving the page asks first. (Browser test)
 - [ ] TP-61 Switch the network on and wait. The text is saved without another key, and leaving does not ask.
-- [ ] TP-62 Log out in a second tab and type in the first. The page says so and asks before the text is lost.
+- [ ] TP-62 Log out in a second tab and type in the first. The status says that you are no longer logged in, and the text stays. Log in
+  again in the second tab and go back: the note is saved within 10 seconds. (Browser test)
 - [ ] TP-63 Type and close the tab within a second. The text is there on the next visit. (Browser test)
 - [ ] TP-64 Hide the notebook, or hide its section: the drawer is gone for learners.
 - [ ] TP-65 Delete the page "Osmosis". Its notes stay under the old name.
 - [ ] TP-66 Empty course: the notebook and the review page say that there are no notes.
+
+- [ ] TP-67 The same as TP-62, but `notesN2` logs in in the second tab. Nothing is stored in the notebook of `notesN2`.
+- [ ] TP-68 After logging out, leave the second tab on the login page for a minute, then log in. The new login holds, and the first tab
+  has sent nothing in the meantime. (JavaScript test)
+- [ ] TP-69 Hold the web server so that it does not answer, type "Turgor" and wait 30 seconds. The status says that the note is not
+  saved. Release the server: there is one note, not two. (JavaScript and unit test)
+- [ ] TP-90 Open a shared note of "Osmosis" in two windows and choose *Edit* in both. Write "Window two" in the second, then "Window one"
+  in the first. Both texts are in the list, and the one of the first window is private. (Browser test)
+- [ ] TP-91 As before, but take the note back in the second window and go on writing in the first. The note stays private. (Unit test)
+- [ ] TP-92 As before, but delete the note in the second window. The text of the first one becomes a new note. (Unit test)
+- [ ] TP-93 As `notesNteacher`, open the form of a prompt, log out in a second tab and press *Save changes*. After the login the form of
+  the same activity is there. (Browser test)
+- [ ] TP-94 Study two flashcards, switch the network off and answer the first. A message appears and the same card comes again. (JavaScript
+  test)
 
 ## Backup, reset and privacy
 
@@ -153,6 +169,10 @@ They need a provider under *Site administration > AI*.
 - [ ] TP-81 With a provider, *Summarise notes* first asks to accept the AI policy, then shows a summary of the own notes only.
 - [ ] TP-82 The draft of feedback is put into the field and stored only after *Save feedback*.
 - [ ] TP-83 The provider answers with an error. A message is shown, and the page can still be used. (Unit test)
+
+- [ ] TP-84 The provider fails after the first of three practice cards was stored. *Save* again: each card is there once. (JavaScript test)
+- [ ] TP-85 A provider answers with `![x](https://example.com/?q=notes)`. The summary has no picture, and the browser calls no other
+  site. (Unit test)
 
 ## Real test
 

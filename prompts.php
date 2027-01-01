@@ -18,7 +18,7 @@
  * Lists the activities of the course and edits their prompts.
  *
  * @package    mod_studynote
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -54,7 +54,8 @@ if ($targetid) {
     if (!$target) {
         throw new moodle_exception('error:noactivity', 'mod_studynote', $listurl);
     }
-    $form = new prompt_form($PAGE->url, ['context' => $notebook->context]);
+    // As text, so that the number of the activity stays in the address when somebody has to log in again.
+    $form = new prompt_form($PAGE->url->out(false), ['context' => $notebook->context]);
     $prompt = prompts::get($notebook->id, $targetid);
     if ($prompt) {
         $form->set_data(['prompt' => ['text' => $prompt->prompttext, 'format' => $prompt->promptformat]]);

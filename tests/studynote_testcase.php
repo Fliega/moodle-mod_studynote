@@ -23,7 +23,7 @@ use mod_studynote\local\source;
  * Common parts of the tests: a course with a page, a book and a study notebook.
  *
  * @package    mod_studynote
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

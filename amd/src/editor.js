@@ -17,13 +17,13 @@
  * Loads the preferred editor of the user into the drawer and hides the differences between editors.
  *
  * @module     mod_studynote/editor
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import Fragment from 'core/fragment';
 import Templates from 'core/templates';
+import {requestFragment} from 'mod_studynote/request';
 
 /** @var {number} How long to wait for TinyMCE, in steps of 50 milliseconds. */
 const MAX_TRIES = 300;
@@ -122,11 +122,7 @@ const textareaAdapter = (textarea, format) => ({
  * @returns {Promise<object>} get, set, insert, focus, onChange and format
  */
 export const load = async(host, contextid) => {
-    const {html, js} = await new Promise((resolve, reject) => {
-        Fragment.loadFragment('mod_studynote', 'editor', contextid, {})
-            .then((html, js) => resolve({html, js}))
-            .catch(reject);
-    });
+    const {html, js} = await requestFragment('editor', contextid, {});
     Templates.replaceNodeContents(host, html, '');
     const textarea = host.querySelector('textarea');
     const format = Number(textarea.dataset.format);

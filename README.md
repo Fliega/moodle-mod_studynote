@@ -84,17 +84,18 @@ Install the [ZIP](https://github.com/Fliega/moodle-mod_studynote/releases) on Mo
 ## Quality
 
 <details>
-<summary>70 unit tests, and 300 learners with 1,895 notes. Not tried on Firefox, Safari or MySQL, nor with a real AI provider.</summary>
+<summary>76 unit tests, and 300 learners with 1,895 notes. Not tried on Firefox, Safari or MySQL, nor with a real AI provider.</summary>
 
 <br>
 
-| What | How much (version 1.0.1) |
+| What | How much (version 1.1.0; rows marked * are from 1.0.1) |
 |---|---|
-| Unit tests | 70 tests with 366 checks, Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL and MariaDB) |
-| Browser tests | 16 scenarios with 231 steps in Chrome, Moodle 5.3 |
-| Trial | 300 learners in 6 groups with 1,895 notes; 400 notes of one person as PDF in 3 seconds |
-| Access | 60 requests as teacher, tutor of one group, tutor without a group, learner, outsider and visitor |
-| Outages | session ended, network off, slow server, two tabs at the same moment |
+| Unit tests | 76 tests with 389 checks, Moodle 4.5 and 5.3, each on PostgreSQL and MariaDB |
+| Browser tests | 19 scenarios with 293 steps in Chrome, Moodle 4.5 and 5.3 |
+| JavaScript tests | 22 tests in Node.js 22, among them two windows with the same note, a silent server and an ended login |
+| Trial * | 300 learners in 6 groups with 1,895 notes; 400 notes of one person as PDF in 3 seconds |
+| Access * | 60 requests as teacher, tutor of one group, tutor without a group, learner, outsider and visitor |
+| Outages * | session ended, network off, slow server, two tabs at the same moment |
 
 A screen reader was not tried either. The [test plan](docs/TEST_PLAN.md) describes the cases and the test data.
 

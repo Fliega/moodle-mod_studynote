@@ -17,7 +17,7 @@
  * Notebook drawer: writes notes, saves them by itself and lists them.
  *
  * @module     mod_studynote/drawer
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -32,7 +32,8 @@ import * as Editor from 'mod_studynote/editor';
 import * as Flashcards from 'mod_studynote/flashcards';
 import * as Highlighter from 'mod_studynote/highlighter';
 import * as Media from 'mod_studynote/media_sync';
-import {call, sendOnExit, showError} from 'mod_studynote/repository';
+import {call, isExpected, isLost, sendOnExit, showError} from 'mod_studynote/repository';
+import {prepare as prepareRequests, runUnasked} from 'mod_studynote/request';
 
 const SAVE_DELAY = 800;
 const RETRY_DELAY = 10000;
@@ -53,7 +54,7 @@ let editor = null;
 /** @var {Promise|null} Loading of the editor. */
 let loading = null;
 /** @var {object} The note in the editor. */
-let note = {id: 0, quotedtext: '', source: ''};
+let note = {id: 0, version: '', quotedtext: '', source: ''};
 /** @var {string} Section and activity of this page. */
 let place = '';
 /** @var {string} What the server has. */
@@ -123,10 +124,11 @@ const isDirty = () => {
  * Shows a message in the status line.
  *
  * @param {string} name
+ * @param {string} text Another text than the usual one
  */
-const setStatus = (name) => {
+const setStatus = (name, text = '') => {
     const status = region('status');
-    status.textContent = texts[name] ?? '';
+    status.textContent = text || (texts[name] ?? '');
     status.classList.toggle('mod-studynote-status-error', name === 'error');
 };
 
@@ -168,6 +170,77 @@ const settle = async() => {
 };
 
 /**
+ * Shows the states that the server has stored, unless they were changed here in the meantime. Another window may have shared the
+ * note or taken it back.
+ *
+ * @param {object} sent
+ * @param {object} result Note as the server returns it
+ */
+const showStates = (sent, result) => {
+    const now = readNote();
+    if (now.isshared === sent.isshared) {
+        showShared(result.isshared);
+    }
+    if (now.isflashcard === sent.isflashcard) {
+        region('flashcard').checked = result.isflashcard;
+    }
+};
+
+/**
+ * Takes over what the server has stored.
+ *
+ * @param {object} current The note in the editor
+ * @param {object} sent
+ * @param {object} result Note as the server returns it
+ */
+const takeOver = async(current, sent, result) => {
+    const copied = Boolean(current.id) && current.id !== result.id;
+    Object.assign(current, {id: result.id, version: result.version, unanswered: null});
+    showStates(sent, result);
+    stored = JSON.stringify({...sent, id: result.id, isshared: result.isshared, isflashcard: result.isflashcard});
+    if (copied) {
+        current.copied = true;
+        region('source').textContent = place;
+        await refresh();
+    } else {
+        await showCard(result);
+    }
+    announce();
+};
+
+/**
+ * Saves when a timer has run out. The status line tells about a failure.
+ */
+const saveUnasked = () => {
+    if (!runUnasked('save', () => save().catch(() => null))) {
+        release();
+    }
+};
+
+/**
+ * Remembers what is not certain after a failure, tells the person about it and tries again later if that can help.
+ *
+ * @param {object} current The note in the editor
+ * @param {object} sent
+ * @param {object} error
+ */
+const handleFailure = (current, sent, error) => {
+    const lost = isLost(error);
+    if (lost) {
+        // The server may have stored it all the same. Then a new note must not be created twice, and the version is another one.
+        current.unanswered = current.id ? null : sent;
+        current.version = '';
+    }
+    setStatus('error', lost || !error.message ? '' : error.message);
+    if (!isExpected(error)) {
+        window.console.error(error);
+    }
+    if (lost || error.errorcode === 'error:session' || !isExpected(error)) {
+        timer = setTimeout(saveUnasked, RETRY_DELAY);
+    }
+};
+
+/**
  * Sends the note if it has changed. Only one request runs at a time, so an older text never replaces a newer one, and a new
  * note is never created twice.
  */
@@ -182,32 +255,36 @@ const save = async() => {
     }
     const current = note;
     setStatus('saving');
-    saving = call('save_note', {studynoteid, note: data});
+    // A new note without an answer is sent again as it was, so that the server recognises it. The rest follows.
+    const sent = current.unanswered ?? data;
+    saving = call('save_note', {studynoteid, note: {...sent, version: current.version, again: Boolean(current.unanswered)}});
+    let result;
     try {
-        const result = await saving;
+        result = await saving;
         saving = null;
         failed = false;
-        if (result.saved) {
-            current.id = result.note.id;
-            stored = JSON.stringify({...data, id: current.id});
-            await showCard(result.note);
-            announce();
-        }
-        // Somebody who went on writing has started the timer again.
-        if (isDirty()) {
-            setStatus('saving');
-        } else {
-            setStatus('saved');
-            release();
-        }
     } catch (error) {
         saving = null;
         failed = true;
-        setStatus('error');
+        handleFailure(current, sent, error);
         release();
-        window.console.error(error);
-        timer = setTimeout(() => save(), RETRY_DELAY);
         throw error;
+    }
+    if (result.saved) {
+        await takeOver(current, sent, result.note);
+    } else {
+        stored = text;
+    }
+    if (sent !== data && isDirty()) {
+        await save();
+        return;
+    }
+    // Somebody who went on writing has started the timer again.
+    if (isDirty()) {
+        setStatus('saving');
+    } else {
+        setStatus(current.copied ? 'copied' : 'saved');
+        release();
     }
 };
 
@@ -220,8 +297,7 @@ const saveSoon = () => {
     }
     clearTimeout(timer);
     waiting = waiting ?? new Pending('mod_studynote/drawer:save');
-    // The status line tells about a failure.
-    timer = setTimeout(() => save().catch(() => null), SAVE_DELAY);
+    timer = setTimeout(saveUnasked, SAVE_DELAY);
 };
 
 /**
@@ -236,19 +312,29 @@ const setQuote = (text) => {
 };
 
 /**
- * Puts a note into the editor.
+ * Chooses who can read the note.
  *
- * @param {object} data id, content, format, quotedtext, isshared, isflashcard and source; empty for a new note
+ * @param {boolean} isshared
  */
-const openNote = (data = {}) => {
-    note = {id: data.id ?? 0, format: data.format, quotedtext: '', isshared: data.isshared ?? false};
-    editor.set(data.content ?? '');
-    setQuote(data.quotedtext ?? '');
+const showShared = (isshared) => {
+    note.isshared = isshared;
     const shared = root.querySelector('#mod-studynote-shared');
     if (shared) {
-        shared.checked = note.isshared;
-        root.querySelector('#mod-studynote-private').checked = !note.isshared;
+        shared.checked = isshared;
+        root.querySelector('#mod-studynote-private').checked = !isshared;
     }
+};
+
+/**
+ * Puts a note into the editor.
+ *
+ * @param {object} data id, version, content, format, quotedtext, isshared, isflashcard and source; empty for a new note
+ */
+const openNote = (data = {}) => {
+    note = {id: data.id ?? 0, version: data.version ?? '', format: data.format, quotedtext: '', isshared: false};
+    editor.set(data.content ?? '');
+    setQuote(data.quotedtext ?? '');
+    showShared(data.isshared ?? false);
     region('flashcard').checked = data.isflashcard ?? false;
     region('source').textContent = data.source && data.source !== root.dataset.source ? data.source : place;
     stored = JSON.stringify(readNote());
@@ -264,9 +350,9 @@ const prepare = () => {
     loading = loading ?? (async() => {
         const pending = new Pending('mod_studynote/drawer:prepare');
         try {
-            const names = ['statussaving', 'statussaved', 'statuserror', 'editing'];
+            const names = ['statussaving', 'statussaved', 'statuserror', 'editing', 'statuscopied'];
             const strings = await getStrings(names.map(key => ({key, component: 'mod_studynote'})));
-            [texts.saving, texts.saved, texts.error, texts.editing] = strings;
+            [texts.saving, texts.saved, texts.error, texts.editing, texts.copied] = strings;
             const [loaded] = await Promise.all([
                 Editor.load(region('editor'), Number(root.dataset.contextid)),
                 refresh(),
@@ -276,7 +362,7 @@ const prepare = () => {
             editor.onChange(saveSoon);
         } catch (error) {
             loading = null;
-            Notification.exception(error);
+            showError(error);
             throw error;
         } finally {
             pending.resolve();
@@ -365,13 +451,14 @@ const addStamp = async() => {
  */
 const setState = async(card, field, value) => {
     const entryid = Number(card.dataset.entryid);
-    const isOpen = note.id === entryid;
-    if (isOpen) {
+    if (note.id === entryid) {
         await save();
     }
+    // If the note was changed in another window, the text in the editor is another note by now.
+    const isOpen = note.id === entryid;
     const data = await call('set_note_state', {studynoteid, entryid, field, value});
     if (isOpen) {
-        openNote({...note, content: editor.get(), quotedtext: note.quotedtext, isshared: data.isshared,
+        openNote({...note, content: editor.get(), quotedtext: note.quotedtext, isshared: data.isshared, version: data.version,
             isflashcard: data.isflashcard, source: data.sourceplain});
     }
     await showCard(data);
@@ -428,6 +515,7 @@ const actions = {
         content: dataset.raw,
         format: Number(dataset.format),
         quotedtext: dataset.quote,
+        version: dataset.version,
         isshared: Boolean(dataset.shared),
         isflashcard: Boolean(dataset.flashcard),
         source: dataset.source,
@@ -467,7 +555,7 @@ const listenToExit = () => {
         }
         const data = readNote();
         // While a request is on its way, a second one could create the note twice. After a failure, nobody would see another one.
-        if (!saving && !failed && sendOnExit(studynoteid, data)) {
+        if (!saving && !failed && sendOnExit(studynoteid, {...data, version: note.version})) {
             clearTimeout(timer);
             stored = JSON.stringify(data);
             return;
@@ -582,6 +670,7 @@ export const init = () => {
     // Inside of the content, other styles of the page could move or cover it.
     document.body.append(root);
     place = region('source').textContent;
+    prepareRequests().catch(() => null);
     Media.init();
     listenToDrawers();
     if (root.dataset.writes) {

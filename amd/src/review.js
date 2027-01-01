@@ -17,7 +17,7 @@
  * Review queue of teachers.
  *
  * @module     mod_studynote/review
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -26,6 +26,7 @@ import Pending from 'core/pending';
 import {getString} from 'core/str';
 import {ensurePolicy} from 'mod_studynote/ai_actions';
 import {call, isExpected, showError} from 'mod_studynote/repository';
+import {prepare} from 'mod_studynote/request';
 
 /**
  * Reads a grade the way people type it, with a point or a comma.
@@ -44,6 +45,7 @@ const readGrade = (text) => {
 export const init = () => {
     const root = document.querySelector('[data-region="mod_studynote-review"]');
     const studynoteid = Number(root.dataset.studynoteid);
+    prepare().catch(() => null);
 
     const actions = {
         /**

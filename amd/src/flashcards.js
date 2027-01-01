@@ -17,17 +17,16 @@
  * Dialogue for studying flashcards.
  *
  * @module     mod_studynote/flashcards
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 import Modal from 'core/modal';
-import Notification from 'core/notification';
 import Pending from 'core/pending';
 import Templates from 'core/templates';
 import {getString} from 'core/str';
-import {call} from 'mod_studynote/repository';
+import {call, isLost, showError} from 'mod_studynote/repository';
 
 /**
  * Shows a text and, if there is something left to study, a button.
@@ -96,8 +95,20 @@ const study = async(body, studynoteid, cards) => {
         const card = queue.shift();
         const known = await askCard(body, card, done + 1, total);
         const pending = new Pending('mod_studynote/flashcards:review');
-        await call('review_flashcard', {studynoteid, entryid: card.id, known});
-        pending.resolve();
+        try {
+            await call('review_flashcard', {studynoteid, entryid: card.id, known});
+        } catch (error) {
+            showError(error);
+            // Without a connection the card comes again. One that was deleted in the meantime is left out.
+            if (isLost(error) || error.errorcode === 'error:session') {
+                queue.unshift(card);
+            } else {
+                done++;
+            }
+            continue;
+        } finally {
+            pending.resolve();
+        }
         if (known) {
             done++;
         } else {
@@ -124,7 +135,7 @@ export const open = async(studynoteid) => {
         });
         const body = modal.getBody()[0].querySelector('.mod-studynote-study');
         const due = cards.filter(card => card.due);
-        const start = (selection) => study(body, studynoteid, selection).catch(Notification.exception);
+        const start = (selection) => study(body, studynoteid, selection).catch(showError);
         if (!cards.length) {
             showMessage(body, await getString('cardsnone', 'mod_studynote'));
         } else if (due.length) {
@@ -137,7 +148,7 @@ export const open = async(studynoteid) => {
             showMessage(body, text, label, () => start(cards));
         }
     } catch (error) {
-        Notification.exception(error);
+        showError(error);
     }
     pending.resolve();
 };

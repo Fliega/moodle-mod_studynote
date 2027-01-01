@@ -22,7 +22,7 @@ namespace mod_studynote\local;
  * Turns a note into data for the templates and the web services.
  *
  * @package    mod_studynote
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -57,6 +57,7 @@ class presenter {
             'timeurl' => $time === null || $url === '' ? '' : $url . '#' . source::TIME_ANCHOR . '=' . $time,
             'isshared' => (bool) $entry->isshared,
             'isflashcard' => (bool) $entry->isflashcard,
+            'version' => $own ? notes::version($entry) : '',
             'canedit' => $own,
             'canshare' => $own && $notebook->can('sharenote'),
             'timemodified' => userdate((int) $entry->timemodified, get_string('strftimedatetimeshort', 'langconfig')),

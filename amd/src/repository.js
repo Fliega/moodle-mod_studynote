@@ -17,14 +17,15 @@
  * Web services of the study notebook.
  *
  * @module     mod_studynote/repository
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import Ajax from 'core/ajax';
 import Notification from 'core/notification';
+import Pending from 'core/pending';
 import {getString} from 'core/str';
+import {request} from 'mod_studynote/request';
 
 /**
  * Calls a service of this plugin.
@@ -33,7 +34,10 @@ import {getString} from 'core/str';
  * @param {object} args
  * @returns {Promise<*>}
  */
-export const call = (name, args) => Promise.resolve(Ajax.call([{methodname: `mod_studynote_${name}`, args}])[0]);
+export const call = (name, args) => {
+    const pending = new Pending(`mod_studynote/repository:${name}`);
+    return request(`mod_studynote_${name}`, args).finally(() => pending.resolve());
+};
 
 /**
  * Sends a note while the page is being closed, when normal requests would be cancelled.
@@ -64,11 +68,23 @@ export const sendOnExit = (studynoteid, note) => {
 export const isExpected = (error) => String(error.errorcode ?? '').startsWith('error:');
 
 /**
- * Shows an error. Expected ones come without technical details.
+ * Whether a request had no answer. Nobody knows then whether the server has carried it out.
+ *
+ * @param {object} error
+ * @returns {boolean}
+ */
+export const isLost = (error) => ['error:connection', 'error:timeout'].includes(error.errorcode);
+
+/**
+ * Shows an error, each only once. Expected ones come without technical details.
  *
  * @param {object} error
  */
 export const showError = (error) => {
+    if (error.shown) {
+        return;
+    }
+    error.shown = true;
     if (isExpected(error)) {
         Notification.alert(getString('error', 'core'), error.message, getString('ok', 'core'));
     } else {
